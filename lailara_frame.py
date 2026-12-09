@@ -60,6 +60,7 @@ def wrap(layout, tool_name: str, footer_note: str = None, no_container: bool = F
                 target="_blank",
                 rel="noopener",
             ),
+            ": data hygiene and process hygiene.",
         ]),
     ]
     if footer_note:
