@@ -65,7 +65,7 @@ def _controls_column() -> html.Div:
             ),
             html.P(
                 "A promo that lands harder than planned cannot be backfilled next "
-                "week — the co-packer's line is already booked.",
+                "week: the co-packer's line is already booked.",
                 style={"fontSize": "11px", "color": TEXT_SEC, "fontStyle": "italic",
                        "marginBottom": "8px"},
             ),
@@ -102,7 +102,7 @@ def _controls_column() -> html.Div:
         html.Div([
             html.Label("Co-packer lead-time increase (weeks)", style=_LABEL_STYLE),
             html.P(
-                "Adds N weeks to every SKU's lead time — simulating a co-packer delay.",
+                "Adds N weeks to every SKU's lead time, simulating a co-packer delay.",
                 style={"fontSize": "12px", "color": TEXT_SEC, "marginBottom": "4px"},
             ),
             html.P(
@@ -164,7 +164,7 @@ def layout() -> html.Div:
                    "fontSize": "22px", "marginBottom": "4px", "color": INK},
         ),
         html.P(
-            "Co-packer production is inflexible by design — shared lines, fixed "
+            "Co-packer production is inflexible by design: shared lines, fixed "
             "lead times, minimum order quantities. The baseline plan assumes "
             "current demand and current constraints. Move the sliders to see how "
             "fast the plan breaks when they shift.",
@@ -422,7 +422,7 @@ def _urgent_table(ranked, *, show_baseline: bool = False) -> html.Table:
         bg = (SURFACE_FAIL if flag in ("PAST_DUE", "CRITICAL")
               else SURFACE_WARN if flag == "WARNING" else "#ffffff")
         days = r.get("days_until_deadline")
-        days_txt = str(int(days)) if days is not None and pd.notna(days) else "—"
+        days_txt = str(int(days)) if days is not None and pd.notna(days) else "n/a"
         cells = [
             r.get("sku", ""),
             str(r.get("product_name", ""))[:26],
@@ -432,7 +432,7 @@ def _urgent_table(ranked, *, show_baseline: bool = False) -> html.Table:
             flag,
         ]
         if show_baseline:
-            cells.append(str(r.get("baseline_flag", "—")))
+            cells.append(str(r.get("baseline_flag", "n/a")))
         rows.append(html.Tr([
             html.Td(c, style={"fontFamily": FONT_SANS, "fontSize": "13px",
                               "padding": "6px 10px",
@@ -446,8 +446,8 @@ def _urgent_table(ranked, *, show_baseline: bool = False) -> html.Table:
 def _fmt(d) -> str:
     try:
         if d is None or (isinstance(d, float) and pd.isna(d)):
-            return "—"
+            return "n/a"
         ts = pd.Timestamp(d)
         return ts.strftime("%b ") + str(ts.day)
     except Exception:
-        return str(d)[:10] if d else "—"
+        return str(d)[:10] if d else "n/a"

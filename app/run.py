@@ -31,7 +31,7 @@ app = Dash(
     __name__,
     external_stylesheets=[dbc.themes.BOOTSTRAP],
     suppress_callback_exceptions=True,
-    title="Co-Packer Production Planner — Cinderhaven",
+    title="Co-Packer Production Planner | Cinderhaven",
     meta_tags=[
         {"property": "og:title", "content": "Co-Packer Production Planner"},
         {
