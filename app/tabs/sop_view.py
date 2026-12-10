@@ -48,14 +48,14 @@ _COLUMN_DEFS = [
      "headerTooltip": "Product name"},
     {"field": "weekly_forecast_mean", "headerName": "Fcst/wk",   "width": 75,
      "type": "numericColumn", "headerTooltip": "Forecast units per week",
-     "valueFormatter": {"function": "params.value ? params.value.toFixed(0) : '—'"}},
+     "valueFormatter": {"function": "params.value ? params.value.toFixed(0) : 'n/a'"}},
     {"field": "stockout_week_label", "headerName": "Stockout",   "width": 90,
      "headerTooltip": "Projected stockout date"},
     {"field": "deadline_label",     "headerName": "Decide By",   "width": 90,
      "headerTooltip": "Last date to order production"},
     {"field": "days_until_deadline", "headerName": "Days",       "width": 55,
      "type": "numericColumn", "headerTooltip": "Days until decision deadline",
-     "valueFormatter": {"function": "params.value != null ? params.value : '—'"}},
+     "valueFormatter": {"function": "params.value != null ? params.value : 'n/a'"}},
     {"field": "deadline_flag",      "headerName": "Flag",        "width": 85,
      "headerTooltip": "PAST_DUE / CRITICAL / WARNING / OK"},
     {"field": "conflict_label",     "headerName": "Conflict",    "width": 100,
@@ -182,10 +182,10 @@ def register_callbacks(app) -> None:
         # Prepare display columns
         sop = sop.copy()
         sop["stockout_week_label"] = sop["stockout_date"].apply(
-            lambda d: _format_date(d) if d is not None and pd.notna(d) else "—"
+            lambda d: _format_date(d) if d is not None and pd.notna(d) else "n/a"
         )
         sop["deadline_label"] = sop["decision_deadline"].apply(
-            lambda d: _format_date(d) if d is not None and pd.notna(d) else "—"
+            lambda d: _format_date(d) if d is not None and pd.notna(d) else "n/a"
         )
         sop["conflict_label"] = sop.apply(
             lambda r: f"⚠ {_LINE_ABBREV.get(r.get('product_line', ''), r.get('product_line', '?'))}"
@@ -390,8 +390,8 @@ def _build_detail_panel(row: dict, scenario: dict) -> html.Div:
 
     doom_text = (
         f"If this SKU's inventory follows the OOS-corrected forecast, "
-        f"stockout occurs {row.get('stockout_week_label', '—')} and "
-        f"the decision deadline {'was ' + row.get('deadline_label', '—') if row.get('deadline_flag') == 'PAST_DUE' else 'is ' + row.get('deadline_label', '—')}. "
+        f"stockout occurs {row.get('stockout_week_label', 'n/a')} and "
+        f"the decision deadline {'was ' + row.get('deadline_label', 'n/a') if row.get('deadline_flag') == 'PAST_DUE' else 'is ' + row.get('deadline_label', 'n/a')}. "
         f"The corrected forecast raised the demand estimate above the observed "
         f"velocity, accounting for periods when zero sales masked true demand."
     )
@@ -420,7 +420,7 @@ def _format_date(d) -> str:
         ts = pd.Timestamp(d)
         return ts.strftime("%b ") + str(ts.day) + ts.strftime(" '%y")
     except Exception:
-        return str(d)[:10] if d else "—"
+        return str(d)[:10] if d else "n/a"
 
 
 def _btn_style() -> dict:

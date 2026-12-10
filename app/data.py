@@ -924,7 +924,7 @@ def export_sop_pdf(
             "weekly_forecast_mean": f"{row.get('weekly_forecast_mean', 0):.0f}",
             "stockout_label":    _fmt_date_pdf(stockout),
             "deadline_label":    _fmt_date_pdf(deadline),
-            "days_left":         str(int(days)) if days is not None and pd.notna(days) else "—",
+            "days_left":         str(int(days)) if days is not None and pd.notna(days) else "n/a",
             "deadline_flag":     flag,
             "shared_line_conflict": bool(row.get("shared_line_conflict", False)),
             "line_abbrev":       _LINE_ABBREV.get(row.get("product_line", ""), row.get("product_line", "")),
@@ -959,14 +959,14 @@ def export_sop_pdf(
 def _fmt_date_pdf(d) -> str:
     try:
         if d is None or pd.isna(d):
-            return "—"
+            return "n/a"
         ts = pd.Timestamp(d)
         if pd.isna(ts):
-            return "—"
+            return "n/a"
         return str(ts.day) + ts.strftime(" %b %Y")
     except Exception:
         s = str(d) if d else ""
-        return "—" if not s or s == "NaT" else s[:10]
+        return "n/a" if not s or s == "NaT" else s[:10]
 
 
 # ---------------------------------------------------------------------------

@@ -422,7 +422,7 @@ def _urgent_table(ranked, *, show_baseline: bool = False) -> html.Table:
         bg = (SURFACE_FAIL if flag in ("PAST_DUE", "CRITICAL")
               else SURFACE_WARN if flag == "WARNING" else "#ffffff")
         days = r.get("days_until_deadline")
-        days_txt = str(int(days)) if days is not None and pd.notna(days) else "—"
+        days_txt = str(int(days)) if days is not None and pd.notna(days) else "n/a"
         cells = [
             r.get("sku", ""),
             str(r.get("product_name", ""))[:26],
@@ -432,7 +432,7 @@ def _urgent_table(ranked, *, show_baseline: bool = False) -> html.Table:
             flag,
         ]
         if show_baseline:
-            cells.append(str(r.get("baseline_flag", "—")))
+            cells.append(str(r.get("baseline_flag", "n/a")))
         rows.append(html.Tr([
             html.Td(c, style={"fontFamily": FONT_SANS, "fontSize": "13px",
                               "padding": "6px 10px",
@@ -446,8 +446,8 @@ def _urgent_table(ranked, *, show_baseline: bool = False) -> html.Table:
 def _fmt(d) -> str:
     try:
         if d is None or (isinstance(d, float) and pd.isna(d)):
-            return "—"
+            return "n/a"
         ts = pd.Timestamp(d)
         return ts.strftime("%b ") + str(ts.day)
     except Exception:
-        return str(d)[:10] if d else "—"
+        return str(d)[:10] if d else "n/a"
