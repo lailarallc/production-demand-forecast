@@ -69,7 +69,7 @@ def layout() -> html.Div:
                 style=_prose_style(),
             ),
             html.P(
-                "When a store stocks out it does not record a zero — it simply goes "
+                "When a store stocks out it does not record a zero: it simply goes "
                 "dark, and that week leaves no row in the point-of-sale data. "
                 "Velocity is computed over the stores still selling, so the gap is "
                 "invisible. Spread across roughly a tenth of stores, week after "
@@ -79,13 +79,13 @@ def layout() -> html.Div:
             html.P(
                 "The understated demand becomes the forecast. The conservative "
                 "forecast sizes a smaller reorder. The smaller reorder shortens the "
-                "buffer, so more stores go dark — and the retailer's on-shelf-"
+                "buffer, so more stores go dark, and the retailer's on-shelf-"
                 "availability scorecard slips, putting the brand's authorization at "
                 "risk. Each turn of the loop tightens it.",
                 style=_prose_style(),
             ),
             html.P(
-                "Out-of-stock weeks carry no demand signal — they carry silence. "
+                "Out-of-stock weeks carry no demand signal. They carry silence. "
                 "The fix is not a better forecast algorithm. It is correcting the "
                 "silence before it enters the forecast.",
                 style={
@@ -97,11 +97,11 @@ def layout() -> html.Div:
             ),
             html.P(
                 "For brands that outsource production to co-packers, the correction "
-                "is not optional — it is structural. A retailer can reorder next "
+                "is not optional. It is structural. A retailer can reorder next "
                 "week. A brand on a co-packer line cannot. Lead times run eight to "
                 "twelve weeks. Lines are shared across customers. Minimum order "
                 "quantities are fixed. A forecast that understates demand by five "
-                "per cent does not produce a five per cent shortfall — it produces "
+                "per cent does not produce a five per cent shortfall. It produces "
                 "a missed production window, and the next available slot is weeks "
                 "away. This tool models that constraint. It corrects observed "
                 "velocity for out-of-stock silence, connects the corrected forecast "
@@ -213,7 +213,7 @@ def _build_hero_section(period: str = "full"):
 
         title = f"The Hidden-Demand Case: {name}"
         subtitle = (
-            f"{_HERO_SKU} across the retail network — "
+            f"{_HERO_SKU} across the retail network: "
             f"{n_weeks} weeks, {window_start} to {window_end}."
         )
         fig = _build_dark_weeks_chart(
@@ -295,7 +295,7 @@ def _build_topline(hidden_units, hidden_dollars, wholesale, name,
     if hidden_dollars:
         figure = f"${hidden_dollars:,.0f}"
         basis = (
-            f"of wholesale demand hidden by stockout silence — {name}, "
+            f"of wholesale demand hidden by stockout silence: {name}, "
             f"{window_start} to {window_end}. "
             f"Basis: {hidden_units:,.0f} OOS-corrected hidden units x "
             f"${wholesale:.2f}/unit canonical wholesale."
@@ -303,7 +303,7 @@ def _build_topline(hidden_units, hidden_dollars, wholesale, name,
     else:
         figure = f"{hidden_units:,.0f} units"
         basis = (
-            f"of demand hidden by stockout silence — {name}, "
+            f"of demand hidden by stockout silence: {name}, "
             f"{window_start} to {window_end} (wholesale price unavailable; "
             "units shown unpriced)."
         )
@@ -325,10 +325,10 @@ def _build_hero_cards(
     peak_under: float, weeks_dark: int, n_weeks: int,
     hidden_dollars: float | None = None,
 ) -> html.Div:
-    units_secondary = f"demand the forecast never saw — one SKU, {n_weeks} weeks"
+    units_secondary = f"demand the forecast never saw: one SKU, {n_weeks} weeks"
     if hidden_dollars:
         units_secondary = (
-            f"demand the forecast never saw — ${hidden_dollars:,.0f} at "
+            f"demand the forecast never saw: ${hidden_dollars:,.0f} at "
             f"wholesale, one SKU, {n_weeks} weeks"
         )
     return html.Div([
@@ -339,18 +339,18 @@ def _build_hero_cards(
             ),
             dark_card(
                 primary=f"{peak_under:.1f}%",
-                secondary=f"peak velocity understatement — {avg_under:.1f}% average, compounding quarterly",
+                secondary=f"peak velocity understatement, {avg_under:.1f}% average, compounding quarterly",
             ),
             dark_card(
                 primary=f"{weeks_dark} of {n_weeks} weeks",
-                secondary="continuous stockout — not an event, a condition",
+                secondary="continuous stockout: not an event, a condition",
             ),
         ], style={"display": "flex", "flexWrap": "nowrap", "gap": "16px",
                   "marginBottom": "16px"}),
         html.P(
             "No single week looks like a crisis. But the leakage never stops. "
             f"In the worst week, velocity was understated by {peak_under:.1f} "
-            "per cent — an understatement that does not correct itself; it "
+            "per cent, an understatement that does not correct itself; it "
             "compounds through every downstream process "
             "that trusts the POS signal. Over four quarters, the forecast "
             "undershoots, replenishment comes in light, fill rate drifts, and "
@@ -364,7 +364,7 @@ def _build_hero_cards(
 
 def _fallback_chart() -> html.Div:
     return html.Div(
-        "Demo case not found — run db/seed_copack.py against the Cinderhaven "
+        "Demo case not found. Run db/seed_copack.py against the Cinderhaven "
         "database and confirm scan_data carries authorized-but-missing store-weeks "
         f"(gaps) for {_HERO_SKU}.",
         style={"padding": "40px 24px", "color": TEXT_SEC, "fontSize": "14px",

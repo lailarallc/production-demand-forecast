@@ -218,7 +218,7 @@ def register_callbacks(app) -> None:
             ),
             html.P(
                 f"Of {total_skus} SKUs in the plan, {need_action} will stock out "
-                f"unless a production run is placed — and for most, the ordering "
+                f"unless a production run is placed, and for most, the ordering "
                 f"window has already closed. {critical_conf} of those {need_action} "
                 f"share a co-packer production line. You cannot run them all at once: "
                 f"scheduling one pushes the others back. The table is sorted by "
@@ -393,7 +393,7 @@ def _build_detail_panel(row: dict, scenario: dict) -> html.Div:
         f"stockout occurs {row.get('stockout_week_label', '—')} and "
         f"the decision deadline {'was ' + row.get('deadline_label', '—') if row.get('deadline_flag') == 'PAST_DUE' else 'is ' + row.get('deadline_label', '—')}. "
         f"The corrected forecast raised the demand estimate above the observed "
-        f"velocity — accounting for periods when zero sales masked true demand."
+        f"velocity, accounting for periods when zero sales masked true demand."
     )
 
     return html.Div([
