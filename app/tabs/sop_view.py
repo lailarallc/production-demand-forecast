@@ -48,7 +48,7 @@ _COLUMN_DEFS = [
      "headerTooltip": "Product name"},
     {"field": "weekly_forecast_mean", "headerName": "Fcst/wk",   "width": 75,
      "type": "numericColumn", "headerTooltip": "Forecast units per week",
-     "valueFormatter": {"function": "params.value ? params.value.toFixed(0) : 'n/a'"}},
+     "valueFormatter": {"function": "params.value != null ? params.value.toFixed(0) : 'n/a'"}},
     {"field": "stockout_week_label", "headerName": "Stockout",   "width": 90,
      "headerTooltip": "Projected stockout date"},
     {"field": "deadline_label",     "headerName": "Decide By",   "width": 90,
