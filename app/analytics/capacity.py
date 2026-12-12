@@ -102,9 +102,9 @@ def compute_stockout_date(
 
         return pd.DataFrame(rows)
     except Exception:
+        # Fail closed: an empty frame here would read as "no SKUs at risk".
         logger.exception("compute_stockout_date failed")
-        return pd.DataFrame(columns=["sku", "current_inventory",
-                                      "weekly_forecast_mean", "stockout_date"])
+        raise
 
 
 def compute_decision_deadline(
@@ -168,12 +168,10 @@ def compute_decision_deadline(
         sop["deadline_flag"] = flags
         return sop
     except Exception:
+        # Fail closed: defaulting every flag to "OK" would make a bug look like
+        # a healthy plan.
         logger.exception("compute_decision_deadline failed")
-        sop = sop_df.copy()
-        sop["decision_deadline"] = None
-        sop["days_until_deadline"] = None
-        sop["deadline_flag"] = "OK"
-        return sop
+        raise
 
 
 def detect_shared_line_conflicts(
@@ -229,9 +227,6 @@ def detect_shared_line_conflicts(
 
         return sop.drop(columns=["_line_id"])
     except Exception:
+        # Fail closed: "no conflicts" is a finding, not a safe default.
         logger.exception("detect_shared_line_conflicts failed")
-        sop = sop_df.copy()
-        sop["shared_line_conflict"] = False
-        sop["conflict_line_id"] = None
-        sop["conflict_skus"] = [[] for _ in range(len(sop))]
-        return sop
+        raise

@@ -85,10 +85,9 @@ def build_rolling_forecast(
         return pd.concat(parts, ignore_index=True)
 
     except Exception:
-        logger.exception("build_rolling_forecast failed — returning empty DataFrame")
-        return pd.DataFrame(
-            columns=["sku", "week_ending", "forecast_units", "is_projected", "forecast_method"]
-        )
+        # Fail closed: callers decide what an unavailable forecast looks like.
+        logger.exception("build_rolling_forecast failed")
+        raise
 
 
 # ---------------------------------------------------------------------------

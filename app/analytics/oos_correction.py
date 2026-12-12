@@ -101,10 +101,9 @@ def detect_oos_periods(df: pd.DataFrame) -> pd.DataFrame:
 
         return df
     except Exception:
-        logger.exception("detect_oos_periods failed — returning input with is_oos=False")
-        df = df.copy()
-        df["is_oos"] = False
-        return df
+        # Fail closed: is_oos=False everywhere would silently skip the correction.
+        logger.exception("detect_oos_periods failed")
+        raise
 
 
 # ---------------------------------------------------------------------------
@@ -156,11 +155,10 @@ def correct_velocity(df: pd.DataFrame) -> pd.DataFrame:
         result = pd.concat(corrected_parts).sort_index()
         return result
     except Exception:
-        logger.exception("correct_velocity failed — returning true_demand = units_sold")
-        df = df.copy()
-        df["true_demand"] = df["units_sold"].astype(float)
-        df["insufficient_data"] = False
-        return df
+        # Fail closed: true_demand = units_sold is the suppressed velocity this
+        # tool exists to correct.
+        logger.exception("correct_velocity failed")
+        raise
 
 
 # ---------------------------------------------------------------------------
