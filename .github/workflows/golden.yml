@@ -21,4 +21,4 @@ jobs:
       - name: Install deps
         run: pip install pandas numpy flask-caching pytest
       - name: Demo golden
-        run: python -m pytest tests/test_demo_golden.py -q
+        run: python -m pytest tests/test_demo_golden.py tests/test_export_pdf_template.py -q
