@@ -15,6 +15,8 @@ Algorithm:
   5. Add seasonal component for the corresponding week-of-year.
   6. Clip to >= 0.
   7. Apply scenario parameters (promo lift, new doors).
+     New doors add new_retailer_doors x the SKU's own median store velocity
+     (median_store_velocity_by_sku) — the same basis snapshot mode uses.
 
 Fallbacks:
   - Fewer than 52 weeks of history → 12-week rolling mean, no seasonal adj.
@@ -56,11 +58,13 @@ def build_rolling_forecast(
         # Aggregate to weekly SKU totals (exclude aggregate channels)
         weekly = _aggregate_to_sku_weekly(true_demand_df, cutoff)
 
-        # Derive per-door velocity for new_retailer_doors scenario
+        # Per-SKU per-door velocity for the new_retailer_doors scenario. An
+        # explicit new_doors_velocity_factor overrides it for every SKU.
+        per_door_velocity: dict[str, float] = {}
         if new_retailer_doors > 0 and new_doors_velocity_factor is None:
-            new_doors_velocity_factor = _median_per_door_velocity(
+            per_door_velocity = median_store_velocity_by_sku(
                 true_demand_df, cutoff
-            )
+            ).to_dict()
 
         parts: list[pd.DataFrame] = []
         for sku, sku_series in weekly.groupby("sku", sort=False):
@@ -71,9 +75,14 @@ def build_rolling_forecast(
                 projected.loc[projected["is_projected"], "forecast_units"] *= (1 + promo_lift_pct)
             # Scenario: new doors — same guard; door contribution is meaningless
             # when a SKU has no observed velocity to derive per-door rate from
-            if new_retailer_doors > 0 and new_doors_velocity_factor is not None:
+            if new_retailer_doors > 0:
                 if "insufficient_data" not in projected["forecast_method"].values:
-                    door_contribution = new_retailer_doors * float(new_doors_velocity_factor)
+                    velocity = (
+                        float(new_doors_velocity_factor)
+                        if new_doors_velocity_factor is not None
+                        else float(per_door_velocity.get(sku, 0.0))
+                    )
+                    door_contribution = new_retailer_doors * velocity
                     projected.loc[projected["is_projected"], "forecast_units"] += door_contribution
             # Clip to >= 0
             projected["forecast_units"] = projected["forecast_units"].clip(lower=0)
@@ -109,18 +118,21 @@ def _aggregate_to_sku_weekly(
     return agg
 
 
-def _median_per_door_velocity(df: pd.DataFrame, cutoff: pd.Timestamp) -> float:
-    """Median per-store weekly true_demand (physical stores, trailing 12 weeks)."""
-    physical = df[~df["store_id"].isin(_AGGREGATE_STORES)].copy()
-    physical["week_ending"] = pd.to_datetime(physical["week_ending"])
-    recent = physical[
-        (physical["week_ending"] <= cutoff)
-        & (physical["week_ending"] > cutoff - pd.Timedelta(weeks=12))
-    ]
-    if recent.empty:
-        return 1.0
-    per_store = recent.groupby(["sku", "store_id"])["true_demand"].mean()
-    return float(per_store.median()) if not per_store.empty else 1.0
+def median_store_velocity_by_sku(
+    df: pd.DataFrame, cutoff: pd.Timestamp | None = None
+) -> pd.Series:
+    """Per-SKU median of each physical store's mean weekly true_demand.
+
+    The per-door velocity the new-doors scenario adds for each new door. Both
+    modes use it: live mode via build_rolling_forecast, snapshot mode via the
+    median_store_velocity column db/precompute_forecast.py persists. Weeks after
+    cutoff (if given) are excluded. Returns a Series indexed by sku.
+    """
+    physical = df[~df["store_id"].isin(_AGGREGATE_STORES)]
+    if cutoff is not None:
+        physical = physical[pd.to_datetime(physical["week_ending"]) <= cutoff]
+    per_store = physical.groupby(["sku", "store_id"])["true_demand"].mean()
+    return per_store.groupby(level="sku").median().rename("median_store_velocity")
 
 
 def _forecast_one_sku(
