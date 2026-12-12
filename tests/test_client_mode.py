@@ -129,6 +129,18 @@ def test_empty_file_raises(tmp_path):
         client_mode.run(_cfg(tmp_path), str(p), str(tmp_path / "out"))
 
 
+def test_engine_failure_raises_when_forecast_engine_fails(tmp_path, monkeypatch):
+    """An engine error ends the run; it never writes an "ok" zero-SKU summary."""
+    def boom(*args, **kwargs):
+        raise RuntimeError("engine failure")
+
+    monkeypatch.setattr(client_mode, "build_rolling_forecast", boom)
+    src = _demand_csv(tmp_path / "d.csv")
+    with pytest.raises(RuntimeError):
+        client_mode.run(_cfg(tmp_path), src, str(tmp_path / "out"))
+    assert not (tmp_path / "out" / "demand-forecast-summary.html").exists()
+
+
 def test_final_drops_watermark(tmp_path):
     src = _demand_csv(tmp_path / "d.csv")
     result = client_mode.run(_cfg(tmp_path), src, str(tmp_path / "out"), final=True)

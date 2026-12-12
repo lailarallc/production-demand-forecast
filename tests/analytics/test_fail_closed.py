@@ -65,10 +65,7 @@ def test_shared_line_conflicts_raises_when_flag_missing():
         detect_shared_line_conflicts(sop, config)
 
 
-def test_sop_summary_is_empty_when_deadline_step_fails(monkeypatch):
-    """Live path: a capacity failure yields an empty summary, never all-OK rows."""
-    from app import data as data_module
-
+def _patch_live_sop_inputs(monkeypatch, data_module, config):
     monkeypatch.setattr(data_module, "_LIVE_COMPUTE", True)
     weeks = pd.date_range("2025-11-08", periods=12, freq="7D")
     forecast = pd.DataFrame({
@@ -80,10 +77,47 @@ def test_sop_summary_is_empty_when_deadline_step_fails(monkeypatch):
                         lambda: pd.DataFrame({"sku": ["A"], "on_hand_units": [5.0]}))
     monkeypatch.setattr(data_module, "get_production_schedule", lambda: pd.DataFrame(
         columns=["sku", "line_id", "scheduled_week", "quantity_units", "status"]))
-    # Config missing lead_time_weeks makes compute_decision_deadline fail.
-    monkeypatch.setattr(data_module, "get_sku_config", lambda: pd.DataFrame({
-        "sku": ["A"], "line_id": ["L1"], "product_name": ["x"], "product_line": ["y"],
-    }))
+    monkeypatch.setattr(data_module, "get_sku_config", lambda: config)
 
-    result = data_module.get_sop_summary.__wrapped__(0.0, 0, 0)
+
+def test_sop_summary_is_empty_when_deadline_step_fails(monkeypatch, caplog):
+    """Live path: a capacity failure yields an empty summary, never all-OK rows."""
+    from app import data as data_module
+
+    good = pd.DataFrame({"sku": ["A"], "line_id": ["L1"], "product_name": ["x"],
+                         "product_line": ["y"], "lead_time_weeks": [4]})
+    # Control: the same inputs with lead_time_weeks present produce a row.
+    _patch_live_sop_inputs(monkeypatch, data_module, good)
+    assert len(data_module.get_sop_summary.__wrapped__(0.0, 0, 0)) == 1
+
+    # Config missing lead_time_weeks makes compute_decision_deadline fail.
+    _patch_live_sop_inputs(monkeypatch, data_module, good.drop(columns=["lead_time_weeks"]))
+    with caplog.at_level("ERROR"):
+        result = data_module.get_sop_summary.__wrapped__(0.0, 0, 0)
     assert result.empty
+    assert "compute_decision_deadline failed" in caplog.text
+
+
+def _boom(*args, **kwargs):
+    raise RuntimeError("analytics failure")
+
+
+def test_get_true_demand_is_empty_when_oos_correction_fails(monkeypatch):
+    from app import data as data_module
+
+    scan = pd.DataFrame({"sku": ["A"], "store_id": ["S1"],
+                         "week_ending": [pd.Timestamp("2025-11-01")], "units_sold": [3.0]})
+    monkeypatch.setattr(data_module, "get_scan_data", lambda sku=None: scan)
+    monkeypatch.setattr(data_module, "correct_velocity", _boom)
+    assert data_module.get_true_demand.__wrapped__().empty
+
+
+def test_get_forecast_is_empty_when_forecast_engine_fails(monkeypatch):
+    from app import data as data_module
+
+    monkeypatch.setattr(data_module, "_LIVE_COMPUTE", True)
+    demand = pd.DataFrame({"sku": ["A"], "store_id": ["S1"],
+                           "week_ending": [pd.Timestamp("2025-11-01")], "true_demand": [3.0]})
+    monkeypatch.setattr(data_module, "get_true_demand", lambda sku=None: demand)
+    monkeypatch.setattr(data_module, "build_rolling_forecast", _boom)
+    assert data_module.get_forecast.__wrapped__().empty
