@@ -283,3 +283,11 @@ HANDOFF.md had no entries for this span. Commits on main, in summary: gitleaks P
 - **WeasyPrint 68.1:** pip-audit reports PYSEC-2026-3412, PYSEC-2026-3940 and PYSEC-2026-4311; the last two are fixed in 70.0, outside the `>=68.0,<69.0` pin. Dependency change; not done.
 
 **Next:** Rule on the Needs you list. Next /improve due 2027-01-08.
+
+## 2026-12-12 — NEEDS-YOU items #9, #10, #27, #35 (batch, owner pre-approved)
+
+- 2026-12-12 #9 DONE (`fb1ff46`, `b469247`): live new-doors velocity is per-SKU via `median_store_velocity_by_sku`, shared with precompute. Live window moves from trailing 12 weeks to all weeks up to the cutoff (snapshot basis). Figures not re-run: snapshot mode reads Postgres; no non-production copy.
+- 2026-12-12 #10 DONE (`7f7be1b`): stockout = week projected inventory reaches zero (`<= 0`, demand > 0). Only exact-zero landings move, one week earlier. Figures not re-run: no non-production copy.
+- 2026-12-12 #27 PARTIAL (branch `claude/weasyprint-70-2026-12-12`, `e959874`): pin `>=70.0,<71.0`; tests pass in a clean venv with 70.0. PDFs not re-rendered: no pango/gobject on this Windows machine, and no committed PDFs or data to render from.
+- 2026-12-12 #35 BLOCKED: `db/precompute_forecast.py` needs Postgres (`DATABASE_URL`); no non-production DB; never connect to 5432.
+- Tests: improve branch 81 → 91 passed. Nothing pushed or merged.

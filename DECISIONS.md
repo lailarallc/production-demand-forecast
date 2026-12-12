@@ -92,6 +92,15 @@ Each entry:
 - **Why:** The batch brief forbids owner-class decisions. Each item below keeps the current behavior and is listed under Needs you in HANDOFF.md.
 - **Scope:** Live new-doors velocity basis (global per-door in live mode vs per-SKU in snapshot mode) left unchanged; stockout off-by-one interpretation left unchanged; WeasyPrint pin left at `>=68.0,<69.0` despite advisories fixed in 70.0; four gitleaks history findings judged placeholders (`user:pass`, `user:password`, `...`), no allowlist added.
 
+### 2026-12-12 — New-doors velocity is per-SKU in both modes (NEEDS-YOU #9)
+- **Why:** Live mode added one global median per-door velocity to every SKU; snapshot mode used each SKU's own. Owner rec: per-SKU in both. Live now uses `median_store_velocity_by_sku` (forecast.py), which precompute also uses, so the two cannot drift.
+- **Scope:** The basis is each physical store's mean weekly true_demand over all weeks up to the forecast cutoff (snapshot's basis); the old live helper used a trailing 12 weeks. Chosen so the deployed snapshot figures stay unchanged. A SKU with no physical-store rows gets 0, as snapshot's `fillna(0.0)` does.
+- **Do not:** Compute a per-door velocity anywhere but `median_store_velocity_by_sku`.
+
+### 2026-12-12 — Stockout week is the week projected inventory reaches zero (NEEDS-YOU #10)
+- **Why:** The check was `running < 0`; the UI footnote ("first week projected inventory reaches zero"), the docstring and the 2026-05-31 test comment (200 units at 50/week = week 4) all say zero. Code returned week 5. Now `running <= 0 and demand > 0`; zero-demand weeks never mark a stockout.
+- **Scope:** Only SKUs whose inventory lands exactly on zero move, one week earlier (deadline and flag move with it). The owner note said "move by a day"; no path here moves a weekly date by a day. Taken as a safe default for review.
+
 ---
 
 ## Visualization
