@@ -253,3 +253,33 @@ ready. Stack TBD — to be decided during /clarify.
 **Next:** Nothing outstanding for this repo.
 
 ---
+
+## 2026-07-13 to 2026-12-10 — Catch-up (reconstructed from git log, 2026-12-11)
+
+HANDOFF.md had no entries for this span. Commits on main, in summary: gitleaks Postgres rule and pre-commit hook (`c12ccea`, `3fc1c99`); Fly auto-deploy on push (`8646c26`); hidden demand dollarized (`1ac96ea`); vendored canon + drift gate (`306db7c`, `fc18334`); demo golden and client mode on lailara_engagement, both gated in CI (`f9c94b4`, `a4d1353`, `6ff0669`); frame/font re-vendor (`5c60c5f`, `c475a16`); prod_guard on seed and precompute scripts (`22560fc`, `cf51dbc`, `9daa292`); Fly scale-to-zero (`86cbeca`); U19a snapshot tables moved to the `production_demand_forecast` schema (`ba2e051`); footer line and dash cleanup (`372ed7e`, `82db3fe`).
+
+---
+
+## 2026-12-11 — /improve pass (batch, no interview)
+
+**Branch:** `claude/improve-2026-12-11` (local only, not pushed)
+**Worktree:** `C:\Users\mssha\projects\published\production-demand-forecast-improve-2026-12-11`
+
+**Did:**
+1. `c9cc518` — Six public analytics functions now log and re-raise instead of returning quiet defaults (all-"OK" flags, no conflicts, uncorrected velocity, empty forecast). New `tests/analytics/test_fail_closed.py`.
+2. `e0cd051` — Fly deploy job `needs: golden`.
+3. `b64c210` — README quick start runs `db/precompute_forecast.py`; stale "60 tests" count removed.
+4. `197c846` — Code-review follow-up: caller-side tests (S&OP control + log assertion, get_true_demand, get_forecast, client mode engine failure).
+5. Docs: PLAN arc + Improvement History, DECISIONS, FAILURES, this entry.
+
+**Tests:** golden 3/3, client mode 7/7 (was 6), drift gate clean, full suite 81 passed (was 71). No DB ports listening; DB env cleared for every run.
+
+**State:** Nothing pushed or merged. Merging to main triggers the Fly deploy (now behind the golden gate).
+
+### Needs you
+- **Merge:** this branch deploys on push to main; it needs your "merge it". Before merging, run `python db/precompute_forecast.py` once against a non-production copy: the analytics layer now raises where it used to default, so a latent data-shape error would surface as an aborted precompute (old snapshot kept) or an empty live view.
+- **Live new-doors velocity basis:** live mode (`LIVE_COMPUTE=1`) adds one global median per-door velocity to every SKU; snapshot mode uses each SKU's own median store velocity. Recommendation: align live to per-SKU. Can move scenario figures, so it is your ruling.
+- **Stockout off-by-one** (deferred since 2026-06-01): stockout week vs last in-stock week. Moves stockout dates.
+- **WeasyPrint 68.1:** pip-audit reports PYSEC-2026-3412, PYSEC-2026-3940 and PYSEC-2026-4311; the last two are fixed in 70.0, outside the `>=68.0,<69.0` pin. Dependency change; not done.
+
+**Next:** Rule on the Needs you list. Next /improve due 2027-01-08.

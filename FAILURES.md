@@ -178,3 +178,32 @@ shouldn't re-attempt dead ends because the lesson got lost.
 **Status:** Resolved
 
 **Tags:** weasyprint, cve, cve-2025-68616, dependency-pinning, /ce:compound, security-review
+
+---
+
+### 2026-12-11 — First correct_velocity fail-closed test passed on the old code
+
+**Attempted:** Tested that `correct_velocity` raises on a frame with no expected columns.
+
+**Why it didn't work:** The old handler also touched `df["units_sold"]` in its `except` block, so it raised `KeyError` too. The test was green on both old and new code.
+
+**What we tried instead:** A frame that has `units_sold` but no grouping keys. The old code returns `true_demand = units_sold`; the new code raises. Every fail-closed test was then run against the reverted analytics code to confirm it fails there.
+
+**Status:** Resolved
+
+**Tags:** testing, fail-closed, vacuous-test, oos-correction
+
+---
+
+### 2026-12-11 — get_forecast test called the memoized function outside an app context
+
+**Attempted:** Called `data_module.get_forecast()` directly in a test.
+
+**Why it didn't work:** `get_forecast` is wrapped in `@cache.memoize`; outside a Flask app the Cache has no `app`, and flask-caching raised `AttributeError`.
+
+**What we tried instead:** Call `get_forecast.__wrapped__()`, the pattern the existing data-layer tests use.
+
+**Status:** Resolved
+
+**Tags:** testing, flask-caching, memoize
+

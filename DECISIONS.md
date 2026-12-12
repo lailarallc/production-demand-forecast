@@ -79,6 +79,19 @@ Each entry:
 - **Scope:** `app/db.py` pool options, `db/seed_copack.py` schema creation. All application SQL in this project.
 - **Do not:** Put co-packer tables back in `raw`. Do not prefix table names with schema in application SQL — let the search path resolve it.
 
+### 2026-12-11 — Public analytics functions fail closed (log and re-raise)
+- **Why:** Each public function in `app/analytics/` caught every exception and returned a default that looked like a real answer, so a bug read as a healthy plan and `db/precompute_forecast.py` would have written it to the snapshot. Raising lets the data layer show "no data" and makes precompute abort before its first TRUNCATE (the write is one transaction). Alternative considered: return a sentinel flag such as "ERROR" in `deadline_flag`; rejected because every view and export would need to learn it, and the other five functions have no equivalent column.
+- **Scope:** All six public functions: `detect_oos_periods`, `correct_velocity` (oos_correction.py); `build_rolling_forecast` (forecast.py); `compute_stockout_date`, `compute_decision_deadline`, `detect_shared_line_conflicts` (capacity.py). Callers that degrade: `app/data.py` `get_true_demand`, `get_forecast`, `get_sop_summary` (live and snapshot-scenario branches) return an empty frame; `db/precompute_forecast.py`, `db/_calibrate.py` and `client_mode.py` let the exception end the run.
+- **Do not:** Add a `return <default>` to an `except` in any of those six functions, or in a new public function in `app/analytics/`. A fallback that is a real method and labels its output (the STL-to-rolling-mean fallback in `_stl_forecast`, tagged `rolling_mean_fallback`) is allowed; an unlabeled default is not.
+
+### 2026-12-11 — Fly deploy needs the demo golden, not the client-mode suite
+- **Why:** `fly-deploy.yml` deployed every push to main with no test step. The deploy job now `needs: golden`, which runs the same command as `golden.yml`. Client mode stays out: it needs the engagement PAT, and a token expiry should not block a deploy (the reasoning already in `client-mode.yml`). Alternative considered: make `golden.yml` a reusable `workflow_call`; deferred to avoid changing the standalone golden workflow in the same pass.
+- **Scope:** `.github/workflows/fly-deploy.yml`.
+
+### 2026-12-11 — Safe defaults taken for the owner (batch /improve, no interview)
+- **Why:** The batch brief forbids owner-class decisions. Each item below keeps the current behavior and is listed under Needs you in HANDOFF.md.
+- **Scope:** Live new-doors velocity basis (global per-door in live mode vs per-SKU in snapshot mode) left unchanged; stockout off-by-one interpretation left unchanged; WeasyPrint pin left at `>=68.0,<69.0` despite advisories fixed in 70.0; four gitleaks history findings judged placeholders (`user:pass`, `user:password`, `...`), no allowlist added.
+
 ---
 
 ## Visualization
