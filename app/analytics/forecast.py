@@ -5,6 +5,7 @@ Public API:
                            promo_lift_pct=0.0, new_retailer_doors=0,
                            new_doors_velocity_factor=None)
         -> DataFrame(sku, week_ending, forecast_units, is_projected, forecast_method)
+    median_store_velocity_by_sku(true_demand_df, cutoff=None) -> Series(sku -> velocity)
 
 Algorithm:
   1. Aggregate true_demand across stores to weekly SKU totals
@@ -16,7 +17,9 @@ Algorithm:
   6. Clip to >= 0.
   7. Apply scenario parameters (promo lift, new doors).
      New doors add new_retailer_doors x the SKU's own median store velocity
-     (median_store_velocity_by_sku) — the same basis snapshot mode uses.
+     (median_store_velocity_by_sku) — the same basis snapshot mode uses: each
+     store's mean over all weeks up to the cutoff (not a trailing window). A SKU
+     with no physical-store rows gets 0, as snapshot mode's fillna(0.0) does.
 
 Fallbacks:
   - Fewer than 52 weeks of history → 12-week rolling mean, no seasonal adj.
@@ -80,6 +83,8 @@ def build_rolling_forecast(
                     velocity = (
                         float(new_doors_velocity_factor)
                         if new_doors_velocity_factor is not None
+                        # No physical-store history -> no per-door rate -> 0,
+                        # matching snapshot mode's fillna(0.0).
                         else float(per_door_velocity.get(sku, 0.0))
                     )
                     door_contribution = new_retailer_doors * velocity
@@ -122,6 +127,9 @@ def median_store_velocity_by_sku(
     df: pd.DataFrame, cutoff: pd.Timestamp | None = None
 ) -> pd.Series:
     """Per-SKU median of each physical store's mean weekly true_demand.
+
+    Each store's mean covers every week up to cutoff (all weeks when cutoff is
+    None), not a trailing window. Aggregate channels are excluded.
 
     The per-door velocity the new-doors scenario adds for each new door. Both
     modes use it: live mode via build_rolling_forecast, snapshot mode via the

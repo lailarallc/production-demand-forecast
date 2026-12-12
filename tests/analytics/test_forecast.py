@@ -204,6 +204,29 @@ class TestBuildRollingForecast:
         vel = median_store_velocity_by_sku(df, pd.Timestamp("2025-01-18"))
         assert vel["A"] == pytest.approx(4.0)
 
+    def test_new_doors_add_nothing_when_sku_has_only_aggregate_rows(self):
+        # No physical-store history -> no per-door rate -> 0 (snapshot's fillna(0.0)).
+        np.random.seed(6)
+        df = _make_true_demand_df("CHP-AGG", 52, velocity=10.0, store_ids=["UNFI-AGG"])
+        df = pd.concat([df, _make_true_demand_df("CHP-0001", 52, velocity=10.0)],
+                       ignore_index=True)
+        base = build_rolling_forecast(df, forecast_from_week="2024-12-28")
+        doors = build_rolling_forecast(df, forecast_from_week="2024-12-28",
+                                       new_retailer_doors=50)
+        # CHP-AGG has no physical rows, so it is not forecast at all; CHP-0001 is.
+        assert "CHP-AGG" not in set(doors["sku"])
+        b = base[base["is_projected"]]["forecast_units"].to_numpy()
+        d = doors[doors["is_projected"]]["forecast_units"].to_numpy()
+        assert (d > b).all()
+
+    def test_median_store_velocity_uses_all_weeks_when_cutoff_is_none(self):
+        df = pd.DataFrame({
+            "sku": ["A"] * 4, "store_id": ["S1"] * 4,
+            "week_ending": pd.date_range("2025-01-04", periods=4, freq="7D"),
+            "true_demand": [1.0, 1.0, 1.0, 5.0],
+        })
+        assert median_store_velocity_by_sku(df)["A"] == pytest.approx(2.0)
+
     def test_forecast_clipped_to_zero(self):
         # No SKU should forecast negative units.
         np.random.seed(3)
