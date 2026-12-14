@@ -72,6 +72,34 @@ Full plan: `docs/plans/2026-05-31-001-feat-production-demand-forecast-plan.md`
 
 ---
 
+## Improvement arc — 2026-12-11
+
+**Goal:** Improvement pass: make the analytics layer fail closed, gate the Fly deploy on the demo golden, and fix the README quick start.
+
+**Why this arc, why now:** Project improvement review on 2026-12-11, overdue since 2026-10-21. Owner concerns (no interview; taken from the 2026-09-23 audit): the analytics layer fails open, the deploy is not test-gated, the quick start omits the precompute step, the live new-doors scenario uses a different velocity basis than snapshot mode, and HANDOFF.md stopped at 2026-07-13.
+
+**Tasks:**
+- [x] Six public analytics functions log and re-raise instead of returning quiet defaults (`c9cc518`)
+- [x] Fly deploy job needs the demo golden (`e0cd051`)
+- [x] README quick start runs `db/precompute_forecast.py` (`b64c210`)
+- [x] Caller-side fail-closed tests from code review (`197c846`)
+- [x] HANDOFF.md brought up to date
+
+**Out of scope:**
+- Live new-doors velocity basis (global vs per-SKU): a modeling ruling that can move scenario figures; logged under Needs you.
+- Stockout off-by-one interpretation (carried since 2026-06-01): moves stockout dates; owner ruling.
+- WeasyPrint 68.1 advisories (fix in 70.0, outside the `<69` pin): dependency change; owner.
+- Precompute abort-before-write test (needs a mocked psycopg2 connection; reliability review confirmed by reading that all analytics calls run before the first TRUNCATE and the write is one transaction).
+- Folding the duplicated golden job into a reusable `workflow_call` of golden.yml; moving the fail-closed tests into per-module files.
+
+**Definition of done:**
+- A malformed input to any of the six analytics functions raises; `tests/analytics/test_fail_closed.py` fails on the old code and passes on the new.
+- `fly-deploy.yml` deploy job declares `needs: golden`.
+- README quick start lists `python db/precompute_forecast.py` before starting the app.
+- CI commands green: golden 3/3, client mode 7/7, drift gate clean; full suite 81/81.
+
+---
+
 ## Arc history
 
 ### 2026-05-31 — Project initialized
@@ -112,3 +140,11 @@ Full plan: `docs/plans/2026-05-31-001-feat-production-demand-forecast-plan.md`
 - **Top concerns:** The analytics layer fails open — any exception in `capacity.py` marks every SKU "OK", so a bug looks like a healthy plan — and the Fly deploy workflow is not gated on the golden/client-mode tests. The README quick start omits `db/precompute_forecast.py`, which the default snapshot mode needs, and the live new-doors scenario uses one global per-door velocity while snapshot mode uses per-SKU velocity. HANDOFF.md stops at 2026-07-13 despite 27 later commits, and this review was due 2026-07-01.
 - **Action taken:** Audit only — no fixes this session
 - **Next review:** 2026-10-21
+
+### 2026-12-11 — Improvement pass
+- **Trigger:** Scheduled review (overdue since 2026-10-21; batch run, no interview)
+- **What was reviewed:** Workflow files, analytics error handling, CI workflows, README, tests, dependencies (pip-audit), secrets (gitleaks history + tree), code review (ce-code-review, 7 reviewers)
+- **What was fixed:** Analytics layer fails closed (six functions log and re-raise); Fly deploy gated on demo golden; README quick start adds the precompute step and drops the stale test count; caller-side fail-closed tests; HANDOFF.md caught up
+- **Deferred:** Live new-doors velocity basis and stockout off-by-one (owner rulings that can move figures); WeasyPrint advisories (dependency change); precompute abort test; workflow de-duplication
+- **Next review:** 2027-01-08
+

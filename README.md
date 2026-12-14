@@ -35,6 +35,9 @@ cp .env.example .env
 # Seed co-packer schema (first time only)
 python db/seed_copack.py
 
+# Write the forecast snapshot the app reads by default (re-run after any reseed)
+python db/precompute_forecast.py
+
 # Start the app
 gunicorn --bind 0.0.0.0:8050 --workers 1 --timeout 120 app.run:server
 
@@ -42,9 +45,9 @@ gunicorn --bind 0.0.0.0:8050 --workers 1 --timeout 120 app.run:server
 python -m app.run
 ```
 
-The app runs at http://localhost:8050.
+The app runs at http://localhost:8050. It reads the precomputed snapshot tables in the `production_demand_forecast` schema; set `LIVE_COMPUTE=1` to run the full pipeline on each cold load instead (minutes, not milliseconds).
 
-Run the tests — 60 unit and integration tests covering the analytics pipeline (OOS correction, rolling forecast, capacity overlay) and the data query layer:
+The tests cover the analytics pipeline (OOS correction, rolling forecast, capacity overlay) and the data query layer:
 
 ```bash
 pytest tests/

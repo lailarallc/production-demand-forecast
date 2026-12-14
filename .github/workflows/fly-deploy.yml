@@ -6,8 +6,24 @@ on:
   workflow_dispatch:
 
 jobs:
+  # Deploy only what passes the demo golden (same command as golden.yml). The
+  # client-mode suite is not a gate: it needs a PAT, and a token expiry must
+  # not block a deploy.
+  golden:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: pip install pandas numpy flask-caching pytest
+      - name: Demo golden
+        run: python -m pytest tests/test_demo_golden.py -q
+
   deploy:
     name: Deploy
+    needs: golden
     runs-on: ubuntu-latest
     concurrency: deploy-group
     steps:

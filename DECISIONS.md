@@ -79,6 +79,28 @@ Each entry:
 - **Scope:** `app/db.py` pool options, `db/seed_copack.py` schema creation. All application SQL in this project.
 - **Do not:** Put co-packer tables back in `raw`. Do not prefix table names with schema in application SQL — let the search path resolve it.
 
+### 2026-12-11 — Public analytics functions fail closed (log and re-raise)
+- **Why:** Each public function in `app/analytics/` caught every exception and returned a default that looked like a real answer, so a bug read as a healthy plan and `db/precompute_forecast.py` would have written it to the snapshot. Raising lets the data layer show "no data" and makes precompute abort before its first TRUNCATE (the write is one transaction). Alternative considered: return a sentinel flag such as "ERROR" in `deadline_flag`; rejected because every view and export would need to learn it, and the other five functions have no equivalent column.
+- **Scope:** All six public functions: `detect_oos_periods`, `correct_velocity` (oos_correction.py); `build_rolling_forecast` (forecast.py); `compute_stockout_date`, `compute_decision_deadline`, `detect_shared_line_conflicts` (capacity.py). Callers that degrade: `app/data.py` `get_true_demand`, `get_forecast`, `get_sop_summary` (live and snapshot-scenario branches) return an empty frame; `db/precompute_forecast.py`, `db/_calibrate.py` and `client_mode.py` let the exception end the run.
+- **Do not:** Add a `return <default>` to an `except` in any of those six functions, or in a new public function in `app/analytics/`. A fallback that is a real method and labels its output (the STL-to-rolling-mean fallback in `_stl_forecast`, tagged `rolling_mean_fallback`) is allowed; an unlabeled default is not.
+
+### 2026-12-11 — Fly deploy needs the demo golden, not the client-mode suite
+- **Why:** `fly-deploy.yml` deployed every push to main with no test step. The deploy job now `needs: golden`, which runs the same command as `golden.yml`. Client mode stays out: it needs the engagement PAT, and a token expiry should not block a deploy (the reasoning already in `client-mode.yml`). Alternative considered: make `golden.yml` a reusable `workflow_call`; deferred to avoid changing the standalone golden workflow in the same pass.
+- **Scope:** `.github/workflows/fly-deploy.yml`.
+
+### 2026-12-11 — Safe defaults taken for the owner (batch /improve, no interview)
+- **Why:** The batch brief forbids owner-class decisions. Each item below keeps the current behavior and is listed under Needs you in HANDOFF.md.
+- **Scope:** Live new-doors velocity basis (global per-door in live mode vs per-SKU in snapshot mode) left unchanged; stockout off-by-one interpretation left unchanged; WeasyPrint pin left at `>=68.0,<69.0` despite advisories fixed in 70.0; four gitleaks history findings judged placeholders (`user:pass`, `user:password`, `...`), no allowlist added.
+
+### 2026-12-12 — New-doors velocity is per-SKU in both modes (NEEDS-YOU #9)
+- **Why:** Live mode added one global median per-door velocity to every SKU; snapshot mode used each SKU's own. Owner rec: per-SKU in both. Live now uses `median_store_velocity_by_sku` (forecast.py), which precompute also uses, so the two cannot drift.
+- **Scope:** The basis is each physical store's mean weekly true_demand over all weeks up to the forecast cutoff (snapshot's basis); the old live helper used a trailing 12 weeks. Chosen so the deployed snapshot figures stay unchanged. A SKU with no physical-store rows gets 0, as snapshot's `fillna(0.0)` does.
+- **Do not:** Compute a per-door velocity anywhere but `median_store_velocity_by_sku`.
+
+### 2026-12-12 — Stockout week is the week projected inventory reaches zero (NEEDS-YOU #10)
+- **Why:** The check was `running < 0`; the UI footnote ("first week projected inventory reaches zero"), the docstring and the 2026-05-31 test comment (200 units at 50/week = week 4) all say zero. Code returned week 5. Now `running <= 0 and demand > 0`; zero-demand weeks never mark a stockout.
+- **Scope:** Only SKUs whose inventory lands exactly on zero move, one week earlier (deadline and flag move with it). The owner note said "move by a day"; no path here moves a weekly date by a day. Taken as a safe default for review.
+
 ---
 
 ## Visualization

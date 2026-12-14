@@ -11,7 +11,7 @@ import pandas as pd
 import numpy as np
 import pytest
 
-from app.analytics.forecast import build_rolling_forecast
+from app.analytics.forecast import build_rolling_forecast, median_store_velocity_by_sku
 
 
 # ---------------------------------------------------------------------------
@@ -159,6 +159,73 @@ class TestBuildRollingForecast:
         base_total = base[base["is_projected"]]["forecast_units"].sum()
         doors_total = with_doors[with_doors["is_projected"]]["forecast_units"].sum()
         assert doors_total > base_total, "New doors should increase total forecast"
+
+    def test_new_doors_uses_each_skus_own_store_velocity(self):
+        # NEEDS-YOU #9: live mode used one global per-door velocity for every
+        # SKU; snapshot mode used each SKU's own median store velocity. Both are
+        # per-SKU now: a fast SKU gains more per new door than a slow one.
+        np.random.seed(4)
+        stores = ["WM-001", "WM-002", "WM-003"]
+        df = pd.concat([
+            _make_true_demand_df("CHP-FAST", 52, velocity=10.0, store_ids=stores),
+            _make_true_demand_df("CHP-SLOW", 52, velocity=2.0, store_ids=stores),
+        ], ignore_index=True)
+        base = build_rolling_forecast(df, forecast_from_week="2024-12-28")
+        doors = build_rolling_forecast(df, forecast_from_week="2024-12-28",
+                                       new_retailer_doors=100)
+        vel = median_store_velocity_by_sku(df, pd.Timestamp("2024-12-28"))
+        for sku in ("CHP-FAST", "CHP-SLOW"):
+            b = base[(base["sku"] == sku) & base["is_projected"]]["forecast_units"].to_numpy()
+            d = doors[(doors["sku"] == sku) & doors["is_projected"]]["forecast_units"].to_numpy()
+            assert np.allclose(d - b, 100 * vel[sku])
+        assert vel["CHP-FAST"] > 4 * vel["CHP-SLOW"]
+
+    def test_explicit_velocity_factor_overrides_per_sku_velocity(self):
+        np.random.seed(5)
+        df = _make_multi_sku_df(["CHP-0001", "CHP-0002"], n_weeks=52)
+        base = build_rolling_forecast(df, forecast_from_week="2024-12-28")
+        doors = build_rolling_forecast(df, forecast_from_week="2024-12-28",
+                                       new_retailer_doors=10,
+                                       new_doors_velocity_factor=3.0)
+        delta = (doors[doors["is_projected"]]["forecast_units"].to_numpy()
+                 - base[base["is_projected"]]["forecast_units"].to_numpy())
+        assert np.allclose(delta, 30.0)
+
+    def test_median_store_velocity_excludes_aggregates_and_future_weeks(self):
+        rows = []
+        for w, week in enumerate(pd.date_range("2025-01-04", periods=4, freq="7D")):
+            for store, units in (("S1", 2.0), ("S2", 4.0), ("S3", 9.0)):
+                rows.append({"sku": "A", "store_id": store, "week_ending": week,
+                             "true_demand": units if w < 3 else 100.0})
+            rows.append({"sku": "A", "store_id": "UNFI-AGG", "week_ending": week,
+                         "true_demand": 500.0})
+        df = pd.DataFrame(rows)
+        # Cutoff before the 4th week: store means 2, 4, 9 -> median 4.
+        vel = median_store_velocity_by_sku(df, pd.Timestamp("2025-01-18"))
+        assert vel["A"] == pytest.approx(4.0)
+
+    def test_new_doors_add_nothing_when_sku_has_only_aggregate_rows(self):
+        # No physical-store history -> no per-door rate -> 0 (snapshot's fillna(0.0)).
+        np.random.seed(6)
+        df = _make_true_demand_df("CHP-AGG", 52, velocity=10.0, store_ids=["UNFI-AGG"])
+        df = pd.concat([df, _make_true_demand_df("CHP-0001", 52, velocity=10.0)],
+                       ignore_index=True)
+        base = build_rolling_forecast(df, forecast_from_week="2024-12-28")
+        doors = build_rolling_forecast(df, forecast_from_week="2024-12-28",
+                                       new_retailer_doors=50)
+        # CHP-AGG has no physical rows, so it is not forecast at all; CHP-0001 is.
+        assert "CHP-AGG" not in set(doors["sku"])
+        b = base[base["is_projected"]]["forecast_units"].to_numpy()
+        d = doors[doors["is_projected"]]["forecast_units"].to_numpy()
+        assert (d > b).all()
+
+    def test_median_store_velocity_uses_all_weeks_when_cutoff_is_none(self):
+        df = pd.DataFrame({
+            "sku": ["A"] * 4, "store_id": ["S1"] * 4,
+            "week_ending": pd.date_range("2025-01-04", periods=4, freq="7D"),
+            "true_demand": [1.0, 1.0, 1.0, 5.0],
+        })
+        assert median_store_velocity_by_sku(df)["A"] == pytest.approx(2.0)
 
     def test_forecast_clipped_to_zero(self):
         # No SKU should forecast negative units.

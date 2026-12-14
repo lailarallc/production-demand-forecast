@@ -40,7 +40,7 @@ from app.analytics.capacity import (
     compute_stockout_date,
     detect_shared_line_conflicts,
 )
-from app.analytics.forecast import build_rolling_forecast
+from app.analytics.forecast import build_rolling_forecast, median_store_velocity_by_sku
 from app.analytics.oos_correction import correct_velocity, detect_oos_periods
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
@@ -52,7 +52,6 @@ if not DATABASE_URL:
 
 _DEMO_AS_OF_DATE = "2025-11-01"
 _HISTORY_WEEKS = 78
-_AGGREGATE_STORES = frozenset({"UNFI-AGG", "KEHE-AGG", "DTC-AGG"})
 
 # ---------------------------------------------------------------
 # DDL — idempotent, in this repo's own schema (survives platform reseeds and
@@ -251,10 +250,9 @@ def run(conn):
     meta = sku_config[["sku", "product_name", "product_line", "lead_time_weeks"]].copy()
     sop = sop.merge(meta, on="sku", how="left")
 
-    # Median per-store velocity for new-doors scenario math
-    physical = true_demand[~true_demand["store_id"].isin(_AGGREGATE_STORES)]
-    store_weekly = physical.groupby(["sku", "store_id"])["true_demand"].mean()
-    median_vel = store_weekly.groupby(level="sku").median().rename("median_store_velocity")
+    # Median per-store velocity for new-doors scenario math — the same per-SKU
+    # basis live mode uses (build_rolling_forecast), up to the forecast cutoff.
+    median_vel = median_store_velocity_by_sku(true_demand, pd.Timestamp(forecast_from))
     sop = sop.merge(median_vel, on="sku", how="left")
     sop["median_store_velocity"] = sop["median_store_velocity"].fillna(0.0)
 

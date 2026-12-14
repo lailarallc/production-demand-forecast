@@ -97,6 +97,49 @@ class TestComputeStockoutDate:
         row = result[result["sku"] == "CHP-0001"].iloc[0]
         assert row["stockout_date"] is not None or pd.notna(row["stockout_date"])
 
+    def test_stockout_is_the_week_inventory_reaches_zero(self):
+        # NEEDS-YOU #10 (open since 2026-06-01): 200 units at 50/week leaves
+        # exactly 0 on hand at the end of week 4. Week 4 is the stockout week;
+        # the old `running < 0` check reported week 5.
+        forecast = _forecast_df({"CHP-0001": 50.0})
+        result = compute_stockout_date(forecast, _inventory_df({"CHP-0001": 200}),
+                                       _schedule_df([]))
+        row = result[result["sku"] == "CHP-0001"].iloc[0]
+        assert row["stockout_date"] == TODAY + pd.Timedelta(weeks=4)
+
+    def test_stockout_week_when_demand_overshoots_inventory(self):
+        # 190 units at 50/week: 40 left after week 3, short in week 4.
+        forecast = _forecast_df({"CHP-0001": 50.0})
+        result = compute_stockout_date(forecast, _inventory_df({"CHP-0001": 190}),
+                                       _schedule_df([]))
+        assert result.iloc[0]["stockout_date"] == TODAY + pd.Timedelta(weeks=4)
+
+    def test_production_run_moves_the_zero_week(self):
+        # 150 units + 50 arriving in week 3, 50/week: 50 on hand after week 3,
+        # 0 after week 4. Without the run, on hand hits 0 at week 3.
+        forecast = _forecast_df({"CHP-0001": 50.0})
+        result = compute_stockout_date(
+            forecast, _inventory_df({"CHP-0001": 150}),
+            _schedule_df([("CHP-0001", "LINE-A", 3, 50)]),
+        )
+        assert result.iloc[0]["stockout_date"] == TODAY + pd.Timedelta(weeks=4)
+
+    def test_stockout_lands_on_first_demand_week_when_starting_at_zero(self):
+        # Zero on hand, no demand for two weeks, then demand: stockout is week 3.
+        rows = [{"sku": "CHP-0001", "week_ending": TODAY + pd.Timedelta(weeks=i + 1),
+                 "forecast_units": 0.0 if i < 2 else 10.0, "is_projected": True,
+                 "forecast_method": "stl"} for i in range(12)]
+        result = compute_stockout_date(pd.DataFrame(rows),
+                                       _inventory_df({"CHP-0001": 0}), _schedule_df([]))
+        assert result.iloc[0]["stockout_date"] == TODAY + pd.Timedelta(weeks=3)
+
+    def test_zero_demand_never_marks_a_stockout(self):
+        # No inventory and no forecast demand: nothing runs out.
+        forecast = _forecast_df({"CHP-NONE": 0.0})
+        result = compute_stockout_date(forecast, _inventory_df({"CHP-NONE": 0}),
+                                       _schedule_df([]))
+        assert result.iloc[0]["stockout_date"] is None
+
     def test_sufficient_inventory_no_stockout(self):
         # 1000 units inventory, 50 units/week demand, 12-week horizon
         # → no stockout (1000 >> 50*12 = 600)
