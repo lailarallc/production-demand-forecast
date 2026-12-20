@@ -291,3 +291,15 @@ HANDOFF.md had no entries for this span. Commits on main, in summary: gitleaks P
 - 2026-12-12 #27 PARTIAL (branch `claude/weasyprint-70-2026-12-12`, `e959874`): pin `>=70.0,<71.0`; tests pass in a clean venv with 70.0. PDFs not re-rendered: no pango/gobject on this Windows machine, and no committed PDFs or data to render from.
 - 2026-12-12 #35 BLOCKED: `db/precompute_forecast.py` needs Postgres (`DATABASE_URL`); no non-production DB; never connect to 5432.
 - Tests: improve branch 81 → 91 passed. Nothing pushed or merged.
+
+## 2026-12-20 10:44
+
+**What changed:** Fly deploys wait for the full test suite, and setup-flyctl is pinned to 1.6
+
+**Why:** A failing test could still reach the live app, and the deploy tool was an unpinned master (NEEDS-YOU #144).
+
+**State:** Workflow files only; no app code or figure changed. The suite runs on this PR and again before every deploy.
+
+**Next:** Nothing open from this change.
+
+---
