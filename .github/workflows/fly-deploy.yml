@@ -6,24 +6,14 @@ on:
   workflow_dispatch:
 
 jobs:
-  # Deploy only what passes the demo golden (same command as golden.yml). The
-  # client-mode suite is not a gate: it needs a PAT, and a token expiry must
-  # not block a deploy.
-  golden:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Install deps
-        run: pip install pandas numpy flask-caching pytest
-      - name: Demo golden
-        run: python -m pytest tests/test_demo_golden.py -q
+  # Deploy only what passes the full suite. The client-mode suite is not a gate:
+  # it needs a PAT, and a token expiry must not block a deploy.
+  tests:
+    uses: ./.github/workflows/tests.yml
 
   deploy:
     name: Deploy
-    needs: golden
+    needs: tests
     runs-on: ubuntu-latest
     concurrency: deploy-group
     steps:
@@ -32,7 +22,7 @@ jobs:
       - name: Engagement guard
         run: python3 scripts/engagement_guard.py
 
-      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # 1.6
 
       - run: flyctl deploy --remote-only
         env:

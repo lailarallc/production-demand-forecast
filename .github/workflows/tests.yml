@@ -1,0 +1,31 @@
+name: tests
+
+# The full suite, demo golden included. test_client_mode.py skips here
+# (lailara_engagement is private); client-mode.yml covers it.
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call: # fly-deploy.yml runs this before it ships
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          sudo apt-get update -qq && sudo apt-get install -y -qq libpango-1.0-0 libpangocairo-1.0-0
+          pip install -r requirements.txt pytest
+      - name: Full test suite
+        run: python -m pytest -q
