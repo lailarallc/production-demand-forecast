@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   # Deploy only what passes the full suite. The client-mode suite is not a gate:
   # it needs a PAT, and a token expiry must not block a deploy.
