@@ -339,3 +339,15 @@ HANDOFF.md had no entries for this span. Commits on main, in summary: gitleaks P
 **Next:** Owner to rule on fixing that bug: check pooled connections before use (`app/db.py`) and stop caching failed reads (`app/data.py`).
 
 ---
+
+## 2026-12-22 00:59
+
+**What changed:** A dropped database connection no longer empties the tabs (#17, `4c2fdcc`)
+
+**Why:** After the app woke from suspend, the first query could hit a dead pooled connection, and the empty result was cached for an hour. `app/db.py` now tests each connection before use and replaces dead ones; `app/data.py` no longer caches a failed or empty read, in all 12 cached functions.
+
+**State:** Live and proven through a real sleep: suspended 05:00 to 05:59 UTC on 2026-12-22, woke with two dead connections, replaced both, and showed all 21 S&OP rows. 101 tests passed; `tests/test_stale_connections.py` guards it. `competitive-shelf-intelligence` and `retail-velocity-decision-tool` have the same unchecked pool; neither was changed.
+
+**Next:** Owner to rule on the same fix in those two apps.
+
+---
