@@ -58,6 +58,14 @@ _LINE_ABBREV = {
 }
 
 
+def _has_data(result) -> bool:
+    """Cache filter: a failed read returns None or an empty frame. Caching it
+    would keep the page blank for the whole TTL, so the next call retries."""
+    if isinstance(result, pd.DataFrame):
+        return not result.empty
+    return result is not None
+
+
 def init_cache(server) -> None:
     cache_dir = os.environ.get("CACHE_DIR", "/cache")
     try:
@@ -97,7 +105,7 @@ def _clamp_scenario(
 # Raw data queries
 # ---------------------------------------------------------------------------
 
-@cache.memoize(timeout=_DEMAND_CACHE_TTL)
+@cache.memoize(timeout=_DEMAND_CACHE_TTL, response_filter=_has_data)
 def get_sku_wholesale(sku: str) -> float | None:
     """Blended wholesale price ($/unit) for one SKU, from canonical sku_costs.
 
@@ -119,7 +127,7 @@ def get_sku_wholesale(sku: str) -> float | None:
         return None
 
 
-@cache.memoize(timeout=_DEMAND_CACHE_TTL)
+@cache.memoize(timeout=_DEMAND_CACHE_TTL, response_filter=_has_data)
 def get_product_master() -> pd.DataFrame:
     """All 50 Cinderhaven SKUs from product_master."""
     from app.db import get_conn
@@ -142,7 +150,7 @@ def get_product_master() -> pd.DataFrame:
         return pd.DataFrame()
 
 
-@cache.memoize(timeout=_DEMAND_CACHE_TTL)
+@cache.memoize(timeout=_DEMAND_CACHE_TTL, response_filter=_has_data)
 def get_scan_data(sku: str | None = None) -> pd.DataFrame:
     """Scan data with is_authorized (from distribution_log) and is_promo flags.
 
@@ -258,7 +266,7 @@ def get_scan_data(sku: str | None = None) -> pd.DataFrame:
         return pd.DataFrame()
 
 
-@cache.memoize(timeout=_DEMAND_CACHE_TTL)
+@cache.memoize(timeout=_DEMAND_CACHE_TTL, response_filter=_has_data)
 def get_true_demand(sku: str | None = None) -> pd.DataFrame:
     """OOS-corrected true_demand per (sku, store_id, week_ending).
 
@@ -276,7 +284,7 @@ def get_true_demand(sku: str | None = None) -> pd.DataFrame:
         return pd.DataFrame()
 
 
-@cache.memoize(timeout=_DEMAND_CACHE_TTL)
+@cache.memoize(timeout=_DEMAND_CACHE_TTL, response_filter=_has_data)
 def get_sku_inventory() -> pd.DataFrame:
     """Current on-hand inventory in cases and units (using case_pack_qty)."""
     from app.db import get_conn
@@ -305,7 +313,7 @@ def get_sku_inventory() -> pd.DataFrame:
         return pd.DataFrame()
 
 
-@cache.memoize(timeout=_DEMAND_CACHE_TTL)
+@cache.memoize(timeout=_DEMAND_CACHE_TTL, response_filter=_has_data)
 def get_production_schedule() -> pd.DataFrame:
     """Booked production runs converted to units."""
     from app.db import get_conn
@@ -334,7 +342,7 @@ def get_production_schedule() -> pd.DataFrame:
         return pd.DataFrame()
 
 
-@cache.memoize(timeout=_DEMAND_CACHE_TTL)
+@cache.memoize(timeout=_DEMAND_CACHE_TTL, response_filter=_has_data)
 def get_sku_config() -> pd.DataFrame:
     """Per-SKU production config with product metadata."""
     from app.db import get_conn
@@ -369,7 +377,7 @@ def get_sku_config() -> pd.DataFrame:
 # Snapshot readers (used when LIVE_COMPUTE is off — the default)
 # ---------------------------------------------------------------------------
 
-@cache.memoize(timeout=_DEMAND_CACHE_TTL)
+@cache.memoize(timeout=_DEMAND_CACHE_TTL, response_filter=_has_data)
 def _read_forecast_snapshot() -> pd.DataFrame:
     from app.db import get_conn
     try:
@@ -396,7 +404,7 @@ def _read_forecast_snapshot() -> pd.DataFrame:
         return pd.DataFrame()
 
 
-@cache.memoize(timeout=_DEMAND_CACHE_TTL)
+@cache.memoize(timeout=_DEMAND_CACHE_TTL, response_filter=_has_data)
 def _read_forecast_week_snapshot() -> pd.DataFrame:
     """Per-week projected forecast series persisted by db/precompute_forecast.py.
 
@@ -425,7 +433,7 @@ def _read_forecast_week_snapshot() -> pd.DataFrame:
         return pd.DataFrame()
 
 
-@cache.memoize(timeout=_DEMAND_CACHE_TTL)
+@cache.memoize(timeout=_DEMAND_CACHE_TTL, response_filter=_has_data)
 def _read_doom_loop_snapshot(sku: str) -> pd.DataFrame:
     from app.db import get_conn
     try:
@@ -576,7 +584,7 @@ def _forecast_from_snapshot(
 # Scenario-keyed analytics queries
 # ---------------------------------------------------------------------------
 
-@cache.memoize(timeout=_SCENARIO_CACHE_TTL)
+@cache.memoize(timeout=_SCENARIO_CACHE_TTL, response_filter=_has_data)
 def get_forecast(
     promo_lift_pct: float = 0.0,
     new_doors: int = 0,
@@ -604,7 +612,7 @@ def get_forecast(
         return pd.DataFrame()
 
 
-@cache.memoize(timeout=_SCENARIO_CACHE_TTL)
+@cache.memoize(timeout=_SCENARIO_CACHE_TTL, response_filter=_has_data)
 def get_sop_summary(
     promo_lift_pct: float = 0.0,
     new_doors: int = 0,
