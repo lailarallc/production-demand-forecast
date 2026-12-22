@@ -24,7 +24,7 @@ import base64
 
 import dash_ag_grid as dag
 
-from app.charts import add_vline_at_date, base_chart_layout
+from app.charts import add_vline_at_date, base_chart_layout, narrow_copy
 from app.components import chart_footnote, empty_state, kpi_chip, loading_spinner
 from app.constants import (
     CANVAS, CHICAGO, DEADLINE_CRITICAL, DEADLINE_WARNING, FONT_SANS,
@@ -396,7 +396,13 @@ def _build_detail_panel(row: dict, scenario: dict) -> html.Div:
     return html.Div([
         html.H3(product_name, style={"fontFamily": FONT_SERIF, "fontWeight": "700",
                                      "fontSize": "18px", "marginBottom": "8px"}),
-        dcc.Graph(figure=fig, config={"displayModeBar": False}),
+        # chart-width.css shows one of the two, by the width available.
+        html.Div([
+            dcc.Graph(figure=fig, config={"displayModeBar": False},
+                      className="chart-wide"),
+            dcc.Graph(figure=narrow_copy(fig), config={"displayModeBar": False},
+                      className="chart-narrow"),
+        ], className="chart-by-width"),
         chart_footnote(
             "Source: OOS-corrected 12-week demand forecast (STL) drawn down against "
             "on-hand inventory and booked co-packer runs. Cinderhaven Provisions LLC "
