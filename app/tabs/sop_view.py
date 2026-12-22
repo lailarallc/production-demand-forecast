@@ -25,7 +25,7 @@ import base64
 import dash_ag_grid as dag
 
 from app.charts import add_vline_at_date, base_chart_layout
-from app.components import chart_footnote, empty_state, kpi_chip, loading_spinner
+from app.components import chart_footnote, empty_state, kpi_chip, loading_spinner, swipe_hint
 from app.constants import (
     CANVAS, CHICAGO, DEADLINE_CRITICAL, DEADLINE_WARNING, FONT_SANS,
     FONT_SERIF, GREY_LIGHT, INK, SG_ORANGE, SURFACE_FAIL, SURFACE_PASS,
@@ -45,6 +45,7 @@ _COLUMN_DEFS = [
     {"field": "sku",                "headerName": "SKU",         "width": 110,
      "headerTooltip": "SKU code"},
     {"field": "product_name",       "headerName": "Product",     "flex": 1,
+     "minWidth": 180,  # fits the longest name; narrow screens scroll sideways
      "headerTooltip": "Product name"},
     {"field": "weekly_forecast_mean", "headerName": "Fcst/wk",   "width": 75,
      "type": "numericColumn", "headerTooltip": "Forecast units per week",
@@ -113,6 +114,7 @@ def layout() -> html.Div:
                 html.Div(id="sop-scenario-chip",
                          style={"marginBottom": "12px", "fontSize": "13px",
                                 "color": TEXT_SEC}),
+                swipe_hint(),
                 dag.AgGrid(
                     id="sop-grid",
                     columnDefs=_COLUMN_DEFS,
@@ -128,7 +130,6 @@ def layout() -> html.Div:
                         "rowSelection": "single",
                         "animateRows": True,
                         "domLayout": "normal",
-                        "suppressHorizontalScroll": True,
                     },
                     className="ag-theme-alpine",
                 ),

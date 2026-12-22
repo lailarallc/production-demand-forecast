@@ -1,0 +1,24 @@
+/* On phones, tables scroll sideways instead of breaking words.
+   640px is the lailara-frame.css phone breakpoint. */
+.swipe-hint {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .swipe-hint {
+    display: block;
+  }
+
+  /* Without this the column grows to the table's width and runs off screen. */
+  .scenario-results-column {
+    min-width: 0;
+  }
+
+  .urgent-table-scroll {
+    overflow-x: auto;
+  }
+
+  .urgent-table-scroll table {
+    white-space: nowrap;
+  }
+}
