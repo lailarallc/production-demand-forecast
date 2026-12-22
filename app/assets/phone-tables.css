@@ -1,24 +1,76 @@
-/* On phones, tables scroll sideways instead of breaking words.
-   640px is the lailara-frame.css phone breakpoint. */
-.swipe-hint {
-  display: none;
+@media (max-width: 640px) {
+  /* LAILARA_DESIGN_SYSTEM.md, Tables / Mobile: each row is a block, each cell
+     one line with its column name left and its value right.
+     !important overrides the cells' inline desktop styles. */
+  .stacked-table,
+  .stacked-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .stacked-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .stacked-table tbody tr {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--ll-london-90);
+  }
+
+  .stacked-table td {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 2px 10px !important;
+    border-bottom: 0 !important;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .stacked-table td::before {
+    content: attr(data-label);
+    flex: none;
+    font-weight: 600;
+    color: var(--ll-london-35);
+  }
+
+  .stacked-table td:not([data-label]) {
+    order: -1;
+    font-weight: 600;
+  }
+
+  .stacked-table td:not([data-label])::before {
+    content: none;
+  }
 }
 
-@media (max-width: 640px) {
-  .swipe-hint {
-    display: block;
-  }
+/* The S&OP grid's stacked rows. grid-stack.js shows them by the grid's own
+   width, so they need no media query. */
+.stacked-row {
+  padding: 8px 0;
+  line-height: 1.5;
+  white-space: normal;
+}
 
-  /* Without this the column grows to the table's width and runs off screen. */
-  .scenario-results-column {
-    min-width: 0;
-  }
+.stacked-row-lead {
+  font-weight: 600;
+}
 
-  .urgent-table-scroll {
-    overflow-x: auto;
-  }
+.stacked-row-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 2px 0;
+}
 
-  .urgent-table-scroll table {
-    white-space: nowrap;
-  }
+.stacked-row-label {
+  font-weight: 600;
+  color: var(--ll-london-35);
 }
