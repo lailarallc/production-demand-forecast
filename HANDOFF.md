@@ -387,3 +387,15 @@ HANDOFF.md had no entries for this span. Commits on main, in summary: gitleaks P
 **Next:** Owner to rule on fixing the pink rows in `_urgent_table` (`app/tabs/scenario_controls.py`) and the phone chart in `app/tabs/sop_view.py`.
 
 ---
+
+## 2026-12-22 16:14
+
+**What changed:** "Most urgent SKUs" has plain rows with flag tags, and the detail chart is readable on phones (#25, `cd31aec`)
+
+**Why:** The pink rows broke the design system's table rule. On phones the chart squeezed its data into a sliver. Below 800px of chart width a phone version now shows: legend below, no number labels, line labels above the plot (`narrow_copy` in `app/charts.py`, `app/assets/chart-width.css`).
+
+**State:** Live and checked: the table at 1440px and 375px with and without a scenario, the chart at 375px for two SKUs, and no sideways scroll at all six widths. Not fixed: the Excel and PDF downloads fill rows by flag, and the S&OP grid's selected, hover and alternate rows use AG Grid's default colours. Older bug found: "Most urgent SKUs" has no tie-break, so with 500 new doors it shows an arbitrary pick of the SKUs tied at -56 days.
+
+**Next:** Owner to rule on the export row fills, the grid row colours (`app/assets/grid-overrides.css`), and the tie-break in `app/tabs/scenario_controls.py`.
+
+---
