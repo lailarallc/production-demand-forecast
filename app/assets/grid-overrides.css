@@ -10,3 +10,18 @@
   padding-left: 6px;
   padding-right: 6px;
 }
+
+/* AG Grid embeds its icon font as a data: URL, which font-src 'self' blocks,
+   so sort arrows showed as empty boxes. This is the same font, extracted from
+   dash-ag-grid 31.3.1 and served from here. !important because AG Grid injects
+   its own value after this file loads. */
+@font-face {
+  font-family: 'agGridAlpineSelfHosted';
+  src: url('./fonts/ag-grid-alpine-icons.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+}
+
+.ag-theme-alpine {
+  --ag-icon-font-family: 'agGridAlpineSelfHosted' !important;
+}
