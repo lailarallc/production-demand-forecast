@@ -42,7 +42,7 @@ TAB_ID = "tab-sop"
 
 _COLUMN_DEFS = [
     # Shown alone, in place of the others, when the grid is too narrow (grid-stack.js).
-    {"colId": "stacked", "hide": True, "flex": 1, "autoHeight": True,
+    {"field": "stacked", "hide": True, "flex": 1, "autoHeight": True,
      "cellRenderer": "StackedRow"},
     {"field": "sku",                "headerName": "SKU",         "width": 110,
      "headerTooltip": "SKU code"},

@@ -20,7 +20,7 @@ def test_past_due_first_ties_by_sku_and_no_deadline_last():
 
 
 def test_flag_column_uses_a_renderer_that_exists():
-    flag = next(c for c in sop_view._COLUMN_DEFS if c.get("field") == "deadline_flag")
+    flag = next(c for c in sop_view._COLUMN_DEFS if c["field"] == "deadline_flag")
     script = (ASSETS / "dashAgGridComponentFunctions.js").read_text("utf-8")
     assert f"dagcomponentfuncs.{flag['cellRenderer']} =" in script
 

@@ -23,7 +23,7 @@ def _find(node, match):
 
 def test_product_column_keeps_its_width_and_the_grid_can_scroll():
     grid = _find(sop_view.layout(), lambda n: getattr(n, "id", None) == "sop-grid")
-    product = next(c for c in grid.columnDefs if c.get("field") == "product_name")
+    product = next(c for c in grid.columnDefs if c["field"] == "product_name")
     assert product["minWidth"] >= 180
     assert not grid.dashGridOptions.get("suppressHorizontalScroll")
 
@@ -45,7 +45,7 @@ def test_urgent_table_labels_every_cell_so_phones_can_stack_it():
 
 
 def test_narrow_grids_have_a_stacked_column_with_a_renderer():
-    stacked = next(c for c in sop_view._COLUMN_DEFS if c.get("colId") == "stacked")
+    stacked = next(c for c in sop_view._COLUMN_DEFS if c["field"] == "stacked")
     assert stacked["hide"], "wide grids must not show it"
     script = (ASSETS / "dashAgGridComponentFunctions.js").read_text("utf-8")
     assert f"dagcomponentfuncs.{stacked['cellRenderer']} =" in script

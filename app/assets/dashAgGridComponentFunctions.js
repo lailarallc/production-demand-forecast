@@ -16,7 +16,7 @@ dagcomponentfuncs.StackedRow = function (props) {
   var e = React.createElement;
   var lines = props.api.getColumns().map(function (col) {
     var def = col.getColDef();
-    if (!def.field || def.field === 'product_name') return null;
+    if (def.field === 'stacked' || def.field === 'product_name') return null;
     var value =
       def.field === 'deadline_flag'
         ? e(dagcomponentfuncs.FlagTag, { value: props.data.deadline_flag })
