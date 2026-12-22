@@ -351,3 +351,15 @@ HANDOFF.md had no entries for this span. Commits on main, in summary: gitleaks P
 **Next:** Owner to rule on the same fix in those two apps.
 
 ---
+
+## 2026-12-22 11:13
+
+**What changed:** Phone tables scroll sideways instead of breaking words; unused `dash-bootstrap-components` removed (#19, `634a9d7`)
+
+**Why:** At 375px the S&OP Product column showed one letter and "Most urgent SKUs" broke words. Nothing imported the package. The 4 blocked fonts in the console are embedded in `dash-ag-grid`'s own JavaScript, so they stay.
+
+**State:** Live and checked at 1440px (pixel-identical to before) and 375px on all three tabs. The S&OP grid holds 50 SKUs; the "21 rows" in the last entry is only how many AG Grid draws at once. Two older bugs found, not fixed: the grid's urgency row colours never show, and the text says "sorted by urgency" while the grid sorts by SKU.
+
+**Next:** Owner to rule on fixing those two in `app/tabs/sop_view.py`: `rowStyle` should be `getRowStyle`, and the rows need sorting by days to deadline.
+
+---
