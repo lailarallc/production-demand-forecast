@@ -423,3 +423,15 @@ HANDOFF.md had no entries for this span. Commits on main, in summary: gitleaks P
 **Next:** Fix those four in `export_sop_excel` (`app/data.py`), layout only, with every cell value compared before and after.
 
 ---
+
+## 2026-12-22 17:15
+
+**What changed:** The Excel download shows full product names, with frozen, aligned headers and a coloured summary tab (#31, `c70364d`)
+
+**Why:** The name column was 16 wide and the longest name is 29. The design system asks for frozen panes, headers aligned with their columns, and Chicago-20 summary tabs. Date headers went right as well, because Excel right-aligns dates.
+
+**State:** Live and checked: a real download from before and one from after hold the same 540 cells (values, formats, fills, fonts); only the two generated-at times differ. Opened in Excel. Coloured rows kept, PDF not touched. Not fixed: on the "Scenario Parameters" sheet both columns are too narrow, so its labels and the generated-at time are cut off.
+
+**Next:** Owner to rule on widening the two columns on that sheet (`export_sop_excel` in `app/data.py`).
+
+---
