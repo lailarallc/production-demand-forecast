@@ -375,3 +375,15 @@ HANDOFF.md had no entries for this span. Commits on main, in summary: gitleaks P
 **Next:** Redo the phone tables as stacked rows, in a separate PR.
 
 ---
+
+## 2026-12-22 15:18
+
+**What changed:** Both SKU tables stack as labelled blocks on narrow screens; nothing scrolls sideways (#23, `e08ecf9`)
+
+**Why:** #19 made them scroll sideways, which the design system forbids at any width. "Most urgent SKUs" stacks at 640px and below. The S&OP grid stacks whenever it is too narrow for its columns (`app/assets/grid-stack.js`), so small tablets are covered. Column headers are hidden there, so rows cannot be re-sorted and stay in urgency order.
+
+**State:** Live and checked at 375, 641, 700, 760, 1024 and 1440px on all three tabs. 1440px is pixel-identical to before. Tapping a row at 375px opens its detail chart. Older faults, not fixed: that chart is cramped at 375px (data in a sliver, a label over the legend), and "Most urgent SKUs" has pink rows, which the design system does not allow.
+
+**Next:** Owner to rule on fixing the pink rows in `_urgent_table` (`app/tabs/scenario_controls.py`) and the phone chart in `app/tabs/sop_view.py`.
+
+---
