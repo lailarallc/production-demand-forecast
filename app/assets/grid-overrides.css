@@ -29,4 +29,24 @@
   --ag-selected-row-background-color: var(--ll-chicago-85) !important;
   --ag-row-hover-color: var(--ll-chicago-95) !important;
   --ag-odd-row-background-color: var(--ll-canvas) !important;
+
+  /* Same section: Chicago-20 header, white text, Chicago-10 lines between columns. */
+  --ag-header-background-color: var(--ll-chicago-20) !important;
+  --ag-header-cell-hover-background-color: var(--ll-chicago-10) !important;
+  --ag-header-foreground-color: var(--ll-paper) !important;
+  --ag-header-column-separator-display: block !important;
+  --ag-header-column-separator-color: var(--ll-chicago-10) !important;
+  --ag-header-column-separator-height: 100% !important;
+  --ag-header-column-separator-width: 1px !important;
+  --ag-header-column-resize-handle-display: none !important;
+}
+
+.ag-theme-alpine .ag-header-cell-text {
+  font-family: var(--ll-sans);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ag-theme-alpine .ag-header .ag-icon {
+  color: var(--ll-paper);
 }

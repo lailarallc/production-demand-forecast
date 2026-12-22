@@ -783,8 +783,11 @@ def export_sop_excel(
     RED_FILL    = PatternFill("solid", fgColor=_hex(SURFACE_FAIL))
     ORANGE_FILL = PatternFill("solid", fgColor=_hex(SURFACE_WARN))
     GREEN_FILL  = PatternFill("solid", fgColor=_hex(SURFACE_PASS))
-    WHITE_FONT  = Font(name="Calibri", bold=True, color="FFFFFF")
-    BOLD_FONT   = Font(name="Calibri", bold=True)
+    # LAILARA_DESIGN_SYSTEM.md, Excel Workbooks. family=2 (sans-serif) guides the
+    # substitute where the font is not installed: .xlsx cannot embed fonts.
+    HEADER_FONT = dict(name="Source Sans Pro", family=2, size=11, bold=True)
+    WHITE_FONT  = Font(**HEADER_FONT, color="FFFFFF")
+    BOLD_FONT   = Font(**HEADER_FONT)
 
     SHEET1_COLS = [
         ("SKU",               "sku"),

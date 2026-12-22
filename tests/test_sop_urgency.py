@@ -50,9 +50,11 @@ def test_most_urgent_table_breaks_ties_by_sku_whatever_the_row_order(seed, doors
     assert shown == ["Z1", "Z2", "Z3", "Z4", "T1", "T2"]
 
 
-def test_grid_rows_use_the_design_system_colours():
+def test_grid_uses_the_design_system_colours():
     css = (ASSETS / "grid-overrides.css").read_text("utf-8")
     for name, token in (("selected-row-background-color", "--ll-chicago-85"),
                         ("row-hover-color", "--ll-chicago-95"),
-                        ("odd-row-background-color", "--ll-canvas")):
+                        ("odd-row-background-color", "--ll-canvas"),
+                        ("header-background-color", "--ll-chicago-20"),
+                        ("header-foreground-color", "--ll-paper")):
         assert f"--ag-{name}: var({token})" in css
