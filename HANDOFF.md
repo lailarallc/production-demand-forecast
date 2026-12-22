@@ -363,3 +363,15 @@ HANDOFF.md had no entries for this span. Commits on main, in summary: gitleaks P
 **Next:** Owner to rule on fixing those two in `app/tabs/sop_view.py`: `rowStyle` should be `getRowStyle`, and the rows need sorting by days to deadline.
 
 ---
+
+## 2026-12-22 12:36
+
+**What changed:** The S&OP grid sorts by urgency and its flags are coloured tags (#21, `2cfef95`)
+
+**Why:** The text said "sorted by urgency" but rows came in SKU order, and the old row colours never showed. The design system does not allow coloured rows, so the colour is on the flag. Sort: fewest days to the deadline first, ties by SKU code, no deadline last.
+
+**State:** Live and checked at 1440px and 375px: all 50 rows in order, no new console errors. The tool video (24 to 30 seconds) still shows the old order and plain flags. The Excel and PDF downloads keep SKU order. Wrong and live: #19 made the phone tables scroll sideways, which the design system forbids at any width.
+
+**Next:** Redo the phone tables as stacked rows, in a separate PR.
+
+---
