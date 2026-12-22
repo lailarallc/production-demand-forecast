@@ -12,10 +12,10 @@ from __future__ import annotations
 import pandas as pd
 from dash import Input, Output, State, dcc, html, no_update
 
-from app.components import empty_state, loading_spinner
+from app.components import empty_state, flag_tag, loading_spinner
 from app.constants import (
     CANVAS, CHICAGO, FONT_SANS, FONT_SERIF, GREY_LIGHT, INK,
-    SG_ORANGE, SURFACE_FAIL, SURFACE_WARN, TEAL, TEXT, TEXT_SEC, TOKYO_ROSE,
+    SG_ORANGE, TEAL, TEXT, TEXT_SEC, TOKYO_ROSE,
 )
 from app.data import _DEMO_AS_OF_DATE
 
@@ -420,8 +420,6 @@ def _urgent_table(ranked, *, show_baseline: bool = False) -> html.Table:
     rows = []
     for _, r in ranked.iterrows():
         flag = str(r.get("deadline_flag", ""))
-        bg = (SURFACE_FAIL if flag in ("PAST_DUE", "CRITICAL")
-              else SURFACE_WARN if flag == "WARNING" else "#ffffff")
         days = r.get("days_until_deadline")
         days_txt = str(int(days)) if days is not None and pd.notna(days) else "n/a"
         cells = [
@@ -430,10 +428,10 @@ def _urgent_table(ranked, *, show_baseline: bool = False) -> html.Table:
             _fmt(r.get("stockout_date")),
             _fmt(r.get("decision_deadline")),
             days_txt,
-            flag,
+            flag_tag(flag),
         ]
         if show_baseline:
-            cells.append(str(r.get("baseline_flag", "n/a")))
+            cells.append(flag_tag(str(r.get("baseline_flag", "n/a"))))
         rows.append(html.Tr([
             html.Td(c, style={"fontFamily": FONT_SANS, "fontSize": "13px",
                               "padding": "6px 10px",
@@ -442,7 +440,7 @@ def _urgent_table(ranked, *, show_baseline: bool = False) -> html.Table:
                     # Product names the row: phone-tables.css puts it first, unlabelled.
                     **({} if h == "Product" else {"data-label": h}))
             for h, c in zip(headers, cells)
-        ], role="row", style={"backgroundColor": bg}))
+        ], role="row", style={"backgroundColor": "#ffffff"}))
     # The roles keep it a table for screen readers once phone-tables.css stacks it.
     return html.Table([html.Thead(header_row, role="rowgroup"),
                        html.Tbody(rows, role="rowgroup")],

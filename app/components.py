@@ -25,6 +25,13 @@ def empty_state(message: str) -> html.Div:
     )
 
 
+def flag_tag(flag: str) -> html.Span | str:
+    """Deadline flag as a coloured tag (flag-tags.css); other text stays plain."""
+    if flag not in ("PAST_DUE", "CRITICAL", "WARNING", "OK"):
+        return flag
+    return html.Span(flag, className="flag-tag", **{"data-flag": flag})
+
+
 def dark_card(primary: str, secondary: str | None = None, muted: str | None = None) -> html.Div:
     """Dark callout card — Lailara Design System."""
     children = [

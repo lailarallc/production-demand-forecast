@@ -1,0 +1,20 @@
+/* Shows a chart's phone version when its container is too narrow for the desktop
+   one: below 800px the number labels collide (LAILARA_DESIGN_SYSTEM.md, Layout /
+   At every width: chosen by the container's width). */
+.chart-by-width {
+  container-type: inline-size;
+}
+
+.chart-narrow {
+  display: none;
+}
+
+@container (max-width: 799px) {
+  .chart-wide {
+    display: none;
+  }
+
+  .chart-narrow {
+    display: block;
+  }
+}
