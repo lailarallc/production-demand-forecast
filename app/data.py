@@ -771,7 +771,7 @@ def export_sop_excel(
     from datetime import datetime
 
     import openpyxl
-    from openpyxl.styles import Font, PatternFill
+    from openpyxl.styles import Alignment, Font, PatternFill
     from openpyxl.utils import get_column_letter
 
     from app.constants import CHICAGO, SURFACE_FAIL, SURFACE_PASS, SURFACE_WARN, TEAL
@@ -805,13 +805,23 @@ def export_sop_excel(
     wb = openpyxl.Workbook()
     ws1 = wb.active
     ws1.title = "Production Decision Brief"
+    ws1.sheet_properties.tabColor = _hex(CHICAGO)
+    ws1.freeze_panes = "A2"
+
+    # Excel right-aligns numbers and dates, so their headers go right too.
+    RIGHT_ALIGNED = {"weekly_forecast_mean", "current_inventory", "stockout_date",
+                     "decision_deadline", "days_until_deadline"}
 
     # Header row
-    for col_idx, (header, _) in enumerate(SHEET1_COLS, start=1):
+    for col_idx, (header, field) in enumerate(SHEET1_COLS, start=1):
         cell = ws1.cell(row=1, column=col_idx, value=header)
         cell.fill = NAVY_FILL
         cell.font = WHITE_FONT
-        ws1.column_dimensions[get_column_letter(col_idx)].width = max(len(header) + 4, 16)
+        cell.alignment = Alignment(horizontal="right" if field in RIGHT_ALIGNED else "left")
+        width = max(len(header) + 4, 16)
+        if field == "product_name" and field in sop_df:
+            width = max(width, *(len(str(name)) + 2 for name in sop_df[field]))
+        ws1.column_dimensions[get_column_letter(col_idx)].width = width
 
     # Data rows
     for row_idx, (_, row) in enumerate(sop_df.iterrows(), start=2):
@@ -847,6 +857,7 @@ def export_sop_excel(
 
     # Sheet 2: Scenario Parameters
     ws2 = wb.create_sheet("Scenario Parameters")
+    ws2.freeze_panes = "A2"
     params = scenario_params or {}
     ws2.cell(row=1, column=1, value="Parameter").font = BOLD_FONT
     ws2.cell(row=1, column=2, value="Value").font = BOLD_FONT
