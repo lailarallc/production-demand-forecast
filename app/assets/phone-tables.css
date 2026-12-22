@@ -74,3 +74,8 @@
   font-weight: 600;
   color: var(--ll-london-35);
 }
+
+/* London-35 on the selected row's Chicago-85 is 4.4:1, below AA. */
+.ag-row-selected .stacked-row-label {
+  color: var(--ll-london-20);
+}
