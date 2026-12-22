@@ -12,7 +12,7 @@ from __future__ import annotations
 import pandas as pd
 from dash import Input, Output, State, dcc, html, no_update
 
-from app.components import empty_state, loading_spinner, swipe_hint
+from app.components import empty_state, loading_spinner
 from app.constants import (
     CANVAS, CHICAGO, FONT_SANS, FONT_SERIF, GREY_LIGHT, INK,
     SG_ORANGE, SURFACE_FAIL, SURFACE_WARN, TEAL, TEXT, TEXT_SEC, TOKYO_ROSE,
@@ -187,7 +187,6 @@ def layout() -> html.Div:
                         style={"minWidth": "0"},
                     ),
                     style={"flex": "1 1 auto", "minWidth": "0"},
-                    parent_className="scenario-results-column",
                 ),
             ],
             style={"display": "flex", "gap": "40px", "flexWrap": "wrap",
@@ -329,11 +328,7 @@ def _build_results(sop, baseline, promo_lift_pct: float, new_doors: int,
         style={"fontFamily": FONT_SERIF, "fontWeight": "700",
                "fontSize": "16px", "marginBottom": "8px", "color": INK},
     ))
-    children.append(swipe_hint())
-    children.append(html.Div(
-        _urgent_table(ranked, show_baseline=is_scenario),
-        className="urgent-table-scroll",
-    ))
+    children.append(_urgent_table(ranked, show_baseline=is_scenario))
 
     return html.Div(children)
 
@@ -418,9 +413,10 @@ def _urgent_table(ranked, *, show_baseline: bool = False) -> html.Table:
     header_row = html.Tr([
         html.Th(h, style={"textAlign": "left", "fontFamily": FONT_SANS,
                           "fontSize": "12px", "color": TEXT_SEC, "fontWeight": "600",
-                          "padding": "6px 10px", "borderBottom": f"1px solid {GREY_LIGHT}"})
+                          "padding": "6px 10px", "borderBottom": f"1px solid {GREY_LIGHT}"},
+                role="columnheader")
         for h in headers
-    ])
+    ], role="row")
     rows = []
     for _, r in ranked.iterrows():
         flag = str(r.get("deadline_flag", ""))
@@ -441,10 +437,16 @@ def _urgent_table(ranked, *, show_baseline: bool = False) -> html.Table:
         rows.append(html.Tr([
             html.Td(c, style={"fontFamily": FONT_SANS, "fontSize": "13px",
                               "padding": "6px 10px",
-                              "borderBottom": f"1px solid {GREY_LIGHT}"})
-            for c in cells
-        ], style={"backgroundColor": bg}))
-    return html.Table([html.Thead(header_row), html.Tbody(rows)],
+                              "borderBottom": f"1px solid {GREY_LIGHT}"},
+                    role="cell",
+                    # Product names the row: phone-tables.css puts it first, unlabelled.
+                    **({} if h == "Product" else {"data-label": h}))
+            for h, c in zip(headers, cells)
+        ], role="row", style={"backgroundColor": bg}))
+    # The roles keep it a table for screen readers once phone-tables.css stacks it.
+    return html.Table([html.Thead(header_row, role="rowgroup"),
+                       html.Tbody(rows, role="rowgroup")],
+                      role="table", className="stacked-table",
                       style={"borderCollapse": "collapse", "width": "100%"})
 
 
