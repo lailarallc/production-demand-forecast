@@ -399,3 +399,15 @@ HANDOFF.md had no entries for this span. Commits on main, in summary: gitleaks P
 **Next:** Owner to rule on the export row fills, the grid row colours (`app/assets/grid-overrides.css`), and the tie-break in `app/tabs/scenario_controls.py`.
 
 ---
+
+## 2026-12-22 16:48
+
+**What changed:** "Most urgent SKUs" breaks ties by SKU, and the S&OP grid rows use the design system colours (#27, `d25f75b`)
+
+**Why:** The table sorted by days alone, so which tied SKUs made the top six depended on row order. It now shares the grid's sort. Selected, hover and alternate rows were AG Grid defaults. On phones, labels on the selected row are darker, because the old grey was 4.4:1 on the new colour.
+
+**State:** Live and checked at 1440px and 375px, with and without 500 new doors, and no sideways scroll at all six widths. Owner's rulings: the Excel and PDF downloads keep their coloured rows; the grid header goes to Chicago-20 with white text; the Excel header font follows the design system.
+
+**Next:** Grid header and Excel header font, in one PR, held for the owner's yes.
+
+---
