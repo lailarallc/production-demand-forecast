@@ -113,7 +113,7 @@ def layout() -> html.Div:
         ], style={"marginBottom": "40px"}),
 
         html.Hr(style={"border": "none", "borderTop": f"1px solid {GREY_LIGHT}",
-                        "margin": "40px 0"}),
+                        "margin": "40px 0", "opacity": "1"}),
 
         # ── Period selector (Doom Loop only) ──────────────────────────────
         html.Div([

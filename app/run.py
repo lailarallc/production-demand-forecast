@@ -18,7 +18,6 @@ from dotenv import load_dotenv
 
 load_dotenv(pathlib.Path(__file__).resolve().parent.parent / ".env")
 
-import dash_bootstrap_components as dbc
 from dash import Dash
 from flask import jsonify
 
@@ -29,7 +28,6 @@ from lailara_frame import wrap
 
 app = Dash(
     __name__,
-    external_stylesheets=[dbc.themes.BOOTSTRAP],
     suppress_callback_exceptions=True,
     title="Co-Packer Production Planner | Cinderhaven",
     meta_tags=[
@@ -109,7 +107,8 @@ def _add_security_headers(response):
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    # Dash loads Bootstrap CSS and Plotly JS inline; unsafe-inline is required.
+    # Dash and Plotly inject inline styles and scripts; unsafe-inline is required.
+    # Bootstrap 5.3.3 is served from app/assets/ because this policy blocks CDNs.
     # Tighten script-src if Dash ever supports nonces.
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; "
