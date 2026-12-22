@@ -870,6 +870,10 @@ def export_sop_excel(
     for i, (k, v) in enumerate(rows, start=2):
         ws2.cell(row=i, column=1, value=k)
         ws2.cell(row=i, column=2, value=v)
+    for col in ws2.columns:
+        ws2.column_dimensions[col[0].column_letter].width = (
+            max(len(str(cell.value)) for cell in col) + 2
+        )
 
     buf = io.BytesIO()
     wb.save(buf)

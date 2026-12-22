@@ -45,3 +45,11 @@ def test_layout_freezes_headers_fits_names_and_aligns_headers_with_their_columns
     for head, value in zip(brief[1], brief[2], strict=True):
         right = value.is_date or isinstance(value.value, (int, float))
         assert head.alignment.horizontal == ("right" if right else "left"), head.value
+
+
+def test_scenario_sheet_columns_fit_their_longest_value():
+    sop = pd.DataFrame({"sku": ["A"], "deadline_flag": ["OK"]})
+    _, params = openpyxl.load_workbook(io.BytesIO(export_sop_excel(sop)))
+    for col in params.columns:
+        longest = max(len(str(cell.value)) for cell in col)
+        assert params.column_dimensions[col[0].column_letter].width > longest
