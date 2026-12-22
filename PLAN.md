@@ -19,7 +19,7 @@ Given current inventory, scheduled production, and true (OOS-corrected) projecte
 
 ## Stack
 
-- **UI:** Python + Dash 3.x + Plotly + dash-ag-grid + dash-bootstrap-components (Lailara Design System via constants.py + charts.py)
+- **UI:** Python + Dash 3.x + Plotly + dash-ag-grid (Lailara Design System via constants.py + charts.py)
 - **Analytics:** `app/analytics/` package — OOS correction, rolling forecast (STL via statsmodels), capacity overlay
 - **Database:** Cinderhaven Data Platform — existing synthetic Postgres SSOT + new co-packer schema (4 tables)
 - **Deployment:** Fly.io (python:3.13-slim, gunicorn 3 workers, 2GB memory)

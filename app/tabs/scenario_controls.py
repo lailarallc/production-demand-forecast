@@ -12,7 +12,7 @@ from __future__ import annotations
 import pandas as pd
 from dash import Input, Output, State, dcc, html, no_update
 
-from app.components import empty_state, loading_spinner
+from app.components import empty_state, loading_spinner, swipe_hint
 from app.constants import (
     CANVAS, CHICAGO, FONT_SANS, FONT_SERIF, GREY_LIGHT, INK,
     SG_ORANGE, SURFACE_FAIL, SURFACE_WARN, TEAL, TEXT, TEXT_SEC, TOKYO_ROSE,
@@ -187,6 +187,7 @@ def layout() -> html.Div:
                         style={"minWidth": "0"},
                     ),
                     style={"flex": "1 1 auto", "minWidth": "0"},
+                    parent_className="scenario-results-column",
                 ),
             ],
             style={"display": "flex", "gap": "40px", "flexWrap": "wrap",
@@ -328,7 +329,11 @@ def _build_results(sop, baseline, promo_lift_pct: float, new_doors: int,
         style={"fontFamily": FONT_SERIF, "fontWeight": "700",
                "fontSize": "16px", "marginBottom": "8px", "color": INK},
     ))
-    children.append(_urgent_table(ranked, show_baseline=is_scenario))
+    children.append(swipe_hint())
+    children.append(html.Div(
+        _urgent_table(ranked, show_baseline=is_scenario),
+        className="urgent-table-scroll",
+    ))
 
     return html.Div(children)
 

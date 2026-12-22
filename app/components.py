@@ -25,6 +25,15 @@ def empty_state(message: str) -> html.Div:
     )
 
 
+def swipe_hint() -> html.Div:
+    """Phone-only line above a table that scrolls sideways (phone-tables.css)."""
+    return html.Div(
+        "Swipe the table sideways for more columns.",
+        className="swipe-hint",
+        style={"fontSize": "12px", "color": TEXT_SEC, "marginBottom": "6px"},
+    )
+
+
 def dark_card(primary: str, secondary: str | None = None, muted: str | None = None) -> html.Div:
     """Dark callout card — Lailara Design System."""
     children = [
