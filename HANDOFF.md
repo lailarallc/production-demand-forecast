@@ -435,3 +435,15 @@ HANDOFF.md had no entries for this span. Commits on main, in summary: gitleaks P
 **Next:** Owner to rule on widening the two columns on that sheet (`export_sop_excel` in `app/data.py`).
 
 ---
+
+## 2026-12-22 17:42
+
+**What changed:** The "Scenario Parameters" sheet in the Excel download shows its labels and values in full (#33, `5a21b94`)
+
+**Why:** Both columns were 13 wide, so labels and the generated-at time were cut off. Each is now sized to its longest value, the same way as the product name column.
+
+**State:** Live and checked: a real download from before and one from after hold the same 540 cells; only the two generated-at times and the two column widths differ. Nothing is in progress on this tool.
+
+**Next:** None. The owner has asked for no further work on this tool for now.
+
+---
