@@ -315,3 +315,15 @@ HANDOFF.md had no entries for this span. Commits on main, in summary: gitleaks P
 **Next:** Nothing open from this change.
 
 ---
+
+## 2026-12-21 20:58
+
+**What changed:** Bootstrap 5.3.3 is served from `app/assets/`, so the app's own security header no longer blocks it (#13, `6f0bddc`)
+
+**Why:** The policy had refused the jsdelivr stylesheet since 2026-06-01. Owner chose self-hosting over allowing the CDN, to keep the header strict.
+
+**State:** Live and checked at 1440px and 375px on all three tabs: no stylesheet blocks in the console, divider unchanged. `tests/test_stylesheets_csp.py` guards it. Not fixed: AG Grid icon font blocked by `font-src`; dark cards clip on phones.
+
+**Next:** Owner to rule on the two open fixes: `font-src 'self' data:` in `app/run.py`, and wrapping the card row in `app/tabs/doom_loop.py`.
+
+---
