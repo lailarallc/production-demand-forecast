@@ -24,4 +24,9 @@
 
 .ag-theme-alpine {
   --ag-icon-font-family: 'agGridAlpineSelfHosted' !important;
+
+  /* LAILARA_DESIGN_SYSTEM.md, Tables: selected row, hover row, alternate rows. */
+  --ag-selected-row-background-color: var(--ll-chicago-85) !important;
+  --ag-row-hover-color: var(--ll-chicago-95) !important;
+  --ag-odd-row-background-color: var(--ll-canvas) !important;
 }

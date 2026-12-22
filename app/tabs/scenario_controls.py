@@ -18,6 +18,7 @@ from app.constants import (
     SG_ORANGE, TEAL, TEXT, TEXT_SEC, TOKYO_ROSE,
 )
 from app.data import _DEMO_AS_OF_DATE
+from app.tabs.sop_view import _sort_by_urgency
 
 _REVIEW_DATE_LABEL = (
     pd.Timestamp(_DEMO_AS_OF_DATE).strftime("%B ")
@@ -286,10 +287,8 @@ def _build_results(sop, baseline, promo_lift_pct: float, new_doors: int,
         bl_need_action = int(baseline["deadline_flag"].isin(["PAST_DUE", "CRITICAL", "WARNING"]).sum())
         bl_critical_conf = int(baseline["shared_line_conflict"].sum())
 
-    # Earliest stockouts — soonest decision deadlines first
-    ranked = sop.copy()
-    ranked["_days"] = pd.to_numeric(ranked.get("days_until_deadline"), errors="coerce")
-    ranked = ranked.sort_values("_days", na_position="last").head(6)
+    # Same order as the S&OP grid, ties included
+    ranked = _sort_by_urgency(sop).head(6)
 
     # Merge baseline flags for comparison column
     if is_scenario and not baseline.empty:
