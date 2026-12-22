@@ -1,0 +1,28 @@
+/* Flag tags in the S&OP grid. LAILARA_DESIGN_SYSTEM.md, Tags / Chips: step-95
+   fill, step-20 text of the same family, 12px 600, 3px 10px, 2px radius.
+   Rows stay uncoloured: the Tables spec allows only canvas and white.
+   Tokyo, not red: red is for error states. */
+.flag-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.flag-tag[data-flag='PAST_DUE'],
+.flag-tag[data-flag='CRITICAL'] {
+  background: var(--ll-tokyo-95);
+  color: var(--ll-tokyo-20);
+}
+
+.flag-tag[data-flag='WARNING'] {
+  background: var(--ll-sg-95);
+  color: var(--ll-sg-20);
+}
+
+.flag-tag[data-flag='OK'] {
+  background: var(--ll-hk-95);
+  color: var(--ll-hk-20);
+}

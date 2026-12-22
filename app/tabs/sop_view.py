@@ -5,7 +5,7 @@ Tab structure follows competitive-shelf-intelligence/app/tabs/oos_tracker.py:
 
 Layout:
     1. Summary row: 3 KPI chips (total SKUs, SKUs needing action, critical conflicts)
-    2. AG Grid: per-SKU table with conditional row formatting
+    2. AG Grid: per-SKU table, most urgent first, with a coloured tag per flag
     3. Detail panel: inventory runway chart + doom loop framing (on row click)
     4. Export buttons (wired in U10 — stubs here)
 """
@@ -28,8 +28,7 @@ from app.charts import add_vline_at_date, base_chart_layout
 from app.components import chart_footnote, empty_state, kpi_chip, loading_spinner, swipe_hint
 from app.constants import (
     CANVAS, CHICAGO, DEADLINE_CRITICAL, DEADLINE_WARNING, FONT_SANS,
-    FONT_SERIF, GREY_LIGHT, INK, SG_ORANGE, SURFACE_FAIL, SURFACE_PASS,
-    SURFACE_WARN, TEXT_SEC, TEAL, TOKYO_ROSE,
+    FONT_SERIF, GREY_LIGHT, INK, SG_ORANGE, TEXT_SEC, TEAL, TOKYO_ROSE,
 )
 from app.data import _DEMO_AS_OF_DATE
 
@@ -57,7 +56,8 @@ _COLUMN_DEFS = [
     {"field": "days_until_deadline", "headerName": "Days",       "width": 55,
      "type": "numericColumn", "headerTooltip": "Days until decision deadline",
      "valueFormatter": {"function": "params.value != null ? params.value : 'n/a'"}},
-    {"field": "deadline_flag",      "headerName": "Flag",        "width": 85,
+    {"field": "deadline_flag",      "headerName": "Flag",        "width": 100,
+     "cellRenderer": "FlagTag",
      "headerTooltip": "PAST_DUE / CRITICAL / WARNING / OK"},
     {"field": "conflict_label",     "headerName": "Conflict",    "width": 100,
      "headerTooltip": "Shared line: AS=Artisan Sauces, DG=Dried Goods, PS=Pantry Staples, SB=Snack Bites, SC=Specialty Condiments"},
@@ -71,22 +71,17 @@ _LINE_ABBREV = {
     "Specialty Condiments": "SC",
 }
 
-_ROW_STYLE = {
-    "styleConditions": [
-        {
-            "condition": "params.data.deadline_flag === 'PAST_DUE' || params.data.deadline_flag === 'CRITICAL'",
-            "style": {"backgroundColor": SURFACE_FAIL, "color": "#7a0906"},
-        },
-        {
-            "condition": "params.data.deadline_flag === 'WARNING'",
-            "style": {"backgroundColor": SURFACE_WARN},
-        },
-        {
-            "condition": "params.data.deadline_flag === 'OK' || params.data.deadline_flag == null",
-            "style": {"backgroundColor": SURFACE_PASS},
-        },
-    ]
-}
+def _sort_by_urgency(sop: pd.DataFrame) -> pd.DataFrame:
+    """Fewest days to the deadline first, so past-due SKUs lead; ties go by SKU code.
+
+    SKUs with no projected stockout have no deadline and come last.
+    """
+    days = pd.to_numeric(sop["days_until_deadline"], errors="coerce")
+    return (
+        sop.assign(_days=days)
+        .sort_values(["_days", "sku"], na_position="last")
+        .drop(columns="_days")
+    )
 
 
 def layout() -> html.Div:
@@ -124,7 +119,6 @@ def layout() -> html.Div:
                         "suppressHeaderMenuButton": True,
                         "cellStyle": {"fontFamily": FONT_SANS, "fontSize": "13px"},
                     },
-                    rowStyle=_ROW_STYLE,
                     style={"height": "500px", "width": "100%"},
                     dashGridOptions={
                         "rowSelection": "single",
@@ -181,7 +175,7 @@ def register_callbacks(app) -> None:
             return "", [], empty_state("No S&OP data available."), ""
 
         # Prepare display columns
-        sop = sop.copy()
+        sop = _sort_by_urgency(sop)
         sop["stockout_week_label"] = sop["stockout_date"].apply(
             lambda d: _format_date(d) if d is not None and pd.notna(d) else "n/a"
         )
