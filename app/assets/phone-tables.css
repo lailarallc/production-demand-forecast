@@ -1,12 +1,4 @@
-.swipe-hint {
-  display: none;
-}
-
 @media (max-width: 640px) {
-  .swipe-hint {
-    display: block;
-  }
-
   /* LAILARA_DESIGN_SYSTEM.md, Tables / Mobile: each row is a block, each cell
      one line with its column name left and its value right.
      !important overrides the cells' inline desktop styles. */
@@ -56,4 +48,29 @@
   .stacked-table td:not([data-label])::before {
     content: none;
   }
+}
+
+/* The S&OP grid's stacked rows. grid-stack.js shows them by the grid's own
+   width, so they need no media query. */
+.stacked-row {
+  padding: 8px 0;
+  line-height: 1.5;
+  white-space: normal;
+}
+
+.stacked-row-lead {
+  font-weight: 600;
+}
+
+.stacked-row-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 2px 0;
+}
+
+.stacked-row-label {
+  font-weight: 600;
+  color: var(--ll-london-35);
 }
