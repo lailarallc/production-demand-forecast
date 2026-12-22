@@ -327,3 +327,15 @@ HANDOFF.md had no entries for this span. Commits on main, in summary: gitleaks P
 **Next:** Owner to rule on the two open fixes: `font-src 'self' data:` in `app/run.py`, and wrapping the card row in `app/tabs/doom_loop.py`.
 
 ---
+
+## 2026-12-21 23:42
+
+**What changed:** The grid's sort arrows show and the three dark cards stack on phones (#15, `779a401`)
+
+**Why:** `font-src 'self'` blocked the icon font embedded in AG Grid, and the cards clipped their text at 375px. The font is now served from `app/assets/fonts/`; the header is unchanged.
+
+**State:** Live and checked at 1440px and 375px on all three tabs. The console still lists 4 blocked embedded fonts; nothing uses them. Open bug, older than this change: after the app wakes from suspend, a dead pooled connection can fail the first query, and `app/data.py` caches the empty result for an hour. It emptied the S&OP tab at 04:35 UTC on 2026-12-22; the deploy's restart cleared it.
+
+**Next:** Owner to rule on fixing that bug: check pooled connections before use (`app/db.py`) and stop caching failed reads (`app/data.py`).
+
+---
