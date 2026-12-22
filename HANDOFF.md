@@ -411,3 +411,15 @@ HANDOFF.md had no entries for this span. Commits on main, in summary: gitleaks P
 **Next:** Grid header and Excel header font, in one PR, held for the owner's yes.
 
 ---
+
+## 2026-12-22 17:10
+
+**What changed:** The S&OP grid header is Chicago-20 with white text, and the Excel headers use Source Sans Pro (#29, `6027cd4`)
+
+**Why:** The grid header was AG Grid's light grey in the browser's default font, and the Excel headers were Calibri. The design system asks for Chicago-20 with white Source Sans in both places.
+
+**State:** Live and checked: the grid at 1440px and 375px, and a real download opened in Excel. The Excel and PDF downloads keep their coloured rows, by the owner's ruling. Still wrong in the Excel file: product names are cut off, the header rows are not frozen, number headers sit left over right-aligned numbers, and the summary tab has no colour.
+
+**Next:** Fix those four in `export_sop_excel` (`app/data.py`), layout only, with every cell value compared before and after.
+
+---
