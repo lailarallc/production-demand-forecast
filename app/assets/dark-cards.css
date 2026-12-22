@@ -1,0 +1,7 @@
+/* Three dark cards side by side clip their text on phones; stack them.
+   640px is the lailara-frame.css phone breakpoint. */
+@media (max-width: 640px) {
+  .dark-card-row {
+    flex-direction: column;
+  }
+}
