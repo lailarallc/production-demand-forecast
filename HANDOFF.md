@@ -447,3 +447,15 @@ HANDOFF.md had no entries for this span. Commits on main, in summary: gitleaks P
 **Next:** None. The owner has asked for no further work on this tool for now.
 
 ---
+
+## 2026-12-23 23:07
+
+**What changed:** Voice v3 replaces the Economist style bullet.
+
+**Why:** Shawn approved voice v3 on 2026-12-23; it replaces the Economist voice.
+
+**State:** `CLAUDE.md` only; no code or figure changed.
+
+**Next:** Nothing open from this change.
+
+---
