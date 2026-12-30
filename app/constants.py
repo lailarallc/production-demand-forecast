@@ -31,19 +31,19 @@ CHICAGO_LT  = "#8e9ad0"   # Chicago-70 — chart light pair
 # ============================================================
 # Hong Kong sequential teal (magnitude-ranked data)
 # ============================================================
-TEAL        = "#158f75"   # HK-35 — Lailara default teal
-HK_DARK     = "#0a5c4b"   # HK-15
-HK_LIGHT    = "#6dcdb5"   # HK-70
+TEAL        = "#00775a"   # HK-35 — Lailara default evergreen
+HK_DARK     = "#134838"   # HK-15
+HK_LIGHT    = "#91bbaa"   # HK-70
 
 # ============================================================
 # Singapore (orange) — warning signal
 # ============================================================
-SG_ORANGE   = "#ee8a2a"   # SG-55 — warnings, alert icons
+SG_ORANGE   = "#3a8fd0"   # Sky-55 — warnings, alert icons
 
 # ============================================================
 # Tokyo (berry/rose) — risk and negative signal
 # ============================================================
-TOKYO_ROSE  = "#b82d4a"   # Tokyo-40 — risk, severity, deadline critical
+TOKYO_ROSE  = "#b04468"   # Tokyo-40 — risk, severity, deadline critical
 
 # ============================================================
 # Deadline flag colors
@@ -57,8 +57,8 @@ DEADLINE_OK       = TEAL        # > 28 days or no stockout
 # Deadline flag surface fills (backgrounds — never data bars)
 # ============================================================
 SURFACE_FAIL    = "#fce8e7"   # Red-95 surface
-SURFACE_WARN    = "#fdeee0"   # SG-95
-SURFACE_PASS    = "#e4f5f0"   # HK-95
+SURFACE_WARN    = "#e4f2fe"   # Sky-95
+SURFACE_PASS    = "#e1ede8"   # HK-95
 
 # ============================================================
 # Dark callout card
@@ -73,7 +73,7 @@ CARD_ITEM   = "#ededed"
 # ============================================================
 # Typography
 # ============================================================
-FONT_SERIF  = "'Playfair Display', Georgia, 'Times New Roman', serif"
+FONT_SERIF  = "'Source Serif 4', Georgia, 'Times New Roman', serif"
 FONT_SANS   = "'Source Sans 3', 'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif"
 
 # ============================================================
@@ -81,11 +81,11 @@ FONT_SANS   = "'Source Sans 3', 'Source Sans Pro', 'Helvetica Neue', Helvetica, 
 # ============================================================
 CHART_PALETTE = [
     "#1f2e7a",  # Chicago-20
-    "#0c6552",  # HK-20
-    "#7e1f34",  # Tokyo-20
-    "#7a3d10",  # SG-20
+    "#195947",  # HK-20
+    "#6f1037",  # Tokyo-20
+    "#024671",  # Sky-20
     "#8e0b07",  # Red-20
     "#8e9ad0",  # Chicago-70
-    "#6dcdb5",  # HK-70
-    "#e68a9a",  # Tokyo-70
+    "#91bbaa",  # HK-70
+    "#ee91ab",  # Tokyo-70
 ]
