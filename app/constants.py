@@ -63,7 +63,7 @@ SURFACE_PASS    = "#e1ede8"   # HK-95
 # ============================================================
 # Dark callout card
 # ============================================================
-CARD_BG     = "#1a1a1a"              # London-10
+CARD_BG     = "#12231d"              # Hong Kong-5
 CARD_TEXT   = "#ffffff"
 CARD_SEC    = "#d8d8d8"
 CARD_MUTED  = "#9a9a9a"
