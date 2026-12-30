@@ -325,10 +325,10 @@ def _build_hero_cards(
     peak_under: float, weeks_dark: int, n_weeks: int,
     hidden_dollars: float | None = None,
 ) -> html.Div:
-    units_secondary = f"demand the forecast never saw: one SKU, {n_weeks} weeks"
+    units_secondary = f"estimated demand the forecast never saw: one SKU, {n_weeks} weeks"
     if hidden_dollars:
         units_secondary = (
-            f"demand the forecast never saw: ${hidden_dollars:,.0f} at "
+            f"estimated demand the forecast never saw: ${hidden_dollars:,.0f} at "
             f"wholesale, one SKU, {n_weeks} weeks"
         )
     return html.Div([
@@ -339,11 +339,11 @@ def _build_hero_cards(
             ),
             dark_card(
                 primary=f"{peak_under:.1f}%",
-                secondary=f"peak velocity understatement, {avg_under:.1f}% average, compounding quarterly",
+                secondary=f"estimated peak velocity understatement, {avg_under:.1f}% average, compounding quarterly",
             ),
             dark_card(
                 primary=f"{weeks_dark} of {n_weeks} weeks",
-                secondary="continuous stockout: not an event, a condition",
+                secondary="continuous stockout, counted: not an event, a condition",
             ),
         ], className="dark-card-row",
            style={"display": "flex", "flexWrap": "nowrap", "gap": "16px",
