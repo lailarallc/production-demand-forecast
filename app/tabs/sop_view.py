@@ -7,7 +7,7 @@ Layout:
     1. Summary row: 3 KPI chips (total SKUs, SKUs needing action, critical conflicts)
     2. AG Grid: per-SKU table, most urgent first, with a coloured tag per flag
     3. Detail panel: inventory runway chart + doom loop framing (on row click)
-    4. Export buttons (wired in U10 — stubs here)
+    4. CSV download of the table
 """
 
 from __future__ import annotations
@@ -74,6 +74,12 @@ _LINE_ABBREV = {
     "Specialty Condiments": "SC",
 }
 
+def sop_csv(row_data: list[dict]) -> str:
+    """The table as the grid shows it: same columns, same headings, same order."""
+    cols = {c["field"]: c["headerName"] for c in _COLUMN_DEFS if not c.get("hide")}
+    return pd.DataFrame(row_data)[list(cols)].rename(columns=cols).to_csv(index=False)
+
+
 def _sort_by_urgency(sop: pd.DataFrame) -> pd.DataFrame:
     """Fewest days to the deadline first, so past-due SKUs lead; ties go by SKU code.
 
@@ -131,18 +137,11 @@ def layout() -> html.Div:
                 ),
                 html.Div([
                     html.Button(
-                        "Download MPS Workbook (.xlsx)",
-                        id="sop-export-xlsx-btn",
+                        "Download this table (CSV)",
+                        id="sop-export-csv-btn",
                         style=_btn_style(),
                     ),
-                    html.Button(
-                        "Download Decision Brief (.pdf)",
-                        id="sop-export-pdf-btn",
-                        style={**_btn_style(), "marginLeft": "8px",
-                               "backgroundColor": TEXT_SEC},
-                    ),
-                    dcc.Download(id="sop-download-xlsx"),
-                    dcc.Download(id="sop-download-pdf"),
+                    dcc.Download(id="sop-download-csv"),
                 ], style={"marginTop": "16px", "marginBottom": "24px"}),
                 html.Div(id="sop-detail-panel"),
             ],
@@ -242,47 +241,15 @@ def register_callbacks(app) -> None:
         return lead_text, row_data, kpi_row, chip_text
 
     @app.callback(
-        Output("sop-download-xlsx", "data"),
-        Input("sop-export-xlsx-btn", "n_clicks"),
-        State("scenario-params", "data"),
+        Output("sop-download-csv", "data"),
+        Input("sop-export-csv-btn", "n_clicks"),
+        State("sop-grid", "rowData"),
         prevent_initial_call=True,
     )
-    def download_xlsx(n_clicks, scenario_data):
-        from app.data import export_sop_excel, get_sop_summary
-        scenario = scenario_data or {}
-        sop = get_sop_summary(
-            promo_lift_pct=float(scenario.get("promo_lift_pct", 0.0)),
-            new_doors=int(scenario.get("new_doors", 0)),
-            lead_time_slip_weeks=int(scenario.get("lead_time_slip_weeks", 0)),
-        )
-        if sop.empty:
+    def download_csv(n_clicks, row_data):
+        if not row_data:
             return no_update
-        xlsx_bytes = export_sop_excel(sop, scenario_params=scenario)
-        return dcc.send_bytes(xlsx_bytes, "production_decision_brief.xlsx")
-
-    @app.callback(
-        Output("sop-download-pdf", "data"),
-        Input("sop-export-pdf-btn", "n_clicks"),
-        State("scenario-params", "data"),
-        prevent_initial_call=True,
-    )
-    def download_pdf(n_clicks, scenario_data):
-        from app.data import export_sop_pdf, get_sop_summary
-        scenario = scenario_data or {}
-        sop = get_sop_summary(
-            promo_lift_pct=float(scenario.get("promo_lift_pct", 0.0)),
-            new_doors=int(scenario.get("new_doors", 0)),
-            lead_time_slip_weeks=int(scenario.get("lead_time_slip_weeks", 0)),
-        )
-        if sop.empty:
-            return no_update
-        try:
-            pdf_bytes = export_sop_pdf(sop, scenario_params=scenario)
-            return dcc.send_bytes(pdf_bytes, "production_decision_brief.pdf")
-        except ImportError:
-            # WeasyPrint not available in this environment (Windows dev, not Fly.io)
-            logger.warning("PDF export unavailable: WeasyPrint native libs not installed")
-            return no_update
+        return dcc.send_string(sop_csv(row_data), "production_decisions.csv")
 
     @app.callback(
         Output("sop-detail-panel", "children"),
