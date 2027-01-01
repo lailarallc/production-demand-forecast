@@ -17,6 +17,13 @@ def create_layout() -> html.Div:
         children=[
             dcc.Store(id="scenario-params", data={}),
 
+            html.P(
+                "Cinderhaven Provisions is an invented company, and its figures "
+                "are a synthetic dataset.",
+                style={"fontSize": "14px", "color": TEXT_SEC,
+                       "margin": "0", "padding": "12px 24px"},
+            ),
+
             # Tabs — story order: problem → data → stress-test
             dcc.Tabs(
                 id="main-tabs",

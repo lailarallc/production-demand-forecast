@@ -12,7 +12,7 @@ S&OP for specialty food brands using co-packers: corrects POS velocity for out-o
 - **Builds a 12-week rolling demand forecast by SKU** (STL decomposition)
 - **Overlays co-packer capacity and lead-time constraints** on the forecast
 - **Outputs a stockout date plus a production decision deadline per SKU** — the date by which a production order must be placed, not just the date the shelf goes empty
-- **Exports** to Excel (openpyxl) and PDF (WeasyPrint + Jinja2)
+- **Downloads the decision table as a CSV**, in the order the page shows it
 
 ## Why it matters
 
@@ -67,14 +67,12 @@ fly deploy
 fly open /health
 ```
 
-After deploy, `fly ssh console` and verify WeasyPrint works in the container: `python -c "import weasyprint; print('WeasyPrint OK')"`.
-
 ## Tech stack
 
 - **UI:** Python + Dash 3.x + Plotly + dash-ag-grid
 - **Analytics:** `app/analytics/` — OOS correction (seasonal index), rolling forecast (STL), capacity overlay
 - **Database:** Cinderhaven Data Platform (synthetic Postgres SSOT)
-- **Export:** Excel via openpyxl, PDF via WeasyPrint + Jinja2
+- **Download:** CSV of the S&OP table
 - **Deployment:** Fly.io (python:3.13-slim, gunicorn, 2 GB)
 
 ## Data contract
