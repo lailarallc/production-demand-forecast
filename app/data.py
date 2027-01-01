@@ -49,6 +49,7 @@ _HISTORY_WEEKS = 78
 
 _LIVE_COMPUTE = os.environ.get("LIVE_COMPUTE", "").lower() in ("1", "true", "yes")
 
+
 def _has_data(result) -> bool:
     """Cache filter: a failed read returns None or an empty frame. Caching it
     would keep the page blank for the whole TTL, so the next call retries."""
