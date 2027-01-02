@@ -32,9 +32,6 @@ pip install -r requirements.txt
 cp .env.example .env
 # Edit .env — set DATABASE_URL to the Cinderhaven Postgres connection string
 
-# Seed co-packer schema (first time only)
-python db/seed_copack.py
-
 # Write the forecast snapshot the app reads by default (re-run after any reseed)
 python db/precompute_forecast.py
 
@@ -53,9 +50,9 @@ The tests cover the analytics pipeline (OOS correction, rolling forecast, capaci
 pytest tests/
 ```
 
-### Seeding the co-packer schema
+### The co-packer tables
 
-The Cinderhaven Postgres SSOT is read-only from this app except for the co-packer tables (`co_packers`, `production_lines`, `production_schedule`, `sku_production_config`, `sku_inventory`). Run `python db/seed_copack.py` once against any Cinderhaven database, and re-run it if the database is recreated.
+The Cinderhaven Postgres SSOT is read-only from this app, except for the forecast snapshots that `db/precompute_forecast.py` writes. The platform makes the co-packer tables (`co_packers`, `production_lines`, `production_schedule`, `sku_production_config`, `sku_inventory`). Run `python db/precompute_forecast.py` again whenever the database is rebuilt.
 
 ### Deploying
 

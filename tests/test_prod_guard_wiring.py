@@ -1,7 +1,6 @@
 """The prod guard sits in front of every write path to Postgres.
 
-db/seed_copack.py and db/precompute_forecast.py create, truncate and insert
-into copack.* at DATABASE_URL -- localhost:15433 in .env, which is a
+db/precompute_forecast.py creates, truncates and inserts at DATABASE_URL -- localhost:15433 in .env, which is a
 `fly proxy` tunnel to production when one is open. These tests fake a flyctl
 listener, run each script as __main__, and assert nothing connects.
 """
@@ -19,7 +18,7 @@ sys.path.insert(0, str(DB))
 
 import prod_guard  # noqa: E402  (db/prod_guard.py, as the scripts import it)
 
-SCRIPTS = ["seed_copack.py", "precompute_forecast.py"]
+SCRIPTS = ["precompute_forecast.py"]
 
 
 @pytest.fixture

@@ -365,8 +365,8 @@ def _build_hero_cards(
 
 def _fallback_chart() -> html.Div:
     return html.Div(
-        "Demo case not found. Run db/seed_copack.py against the Cinderhaven "
-        "database and confirm scan_data carries authorized-but-missing store-weeks "
+        "Demo case not found. Confirm the Cinderhaven database's "
+        "scan_data carries authorized-but-missing store-weeks "
         f"(gaps) for {_HERO_SKU}.",
         style={"padding": "40px 24px", "color": TEXT_SEC, "fontSize": "14px",
                "border": f"1px solid {GREY_LIGHT}", "borderRadius": "2px",
