@@ -61,7 +61,8 @@ def _controls_column() -> html.Div:
         html.Div([
             html.Label("Promo demand lift (%)", style=_LABEL_STYLE),
             html.P(
-                "Raise the forecast for all SKUs by this percentage for the full 12-week window.",
+                "Raise the forecast for all SKUs by this percentage for the full 12-week window. "
+                "The percentage is yours: how much promotions lift sales is not in this data.",
                 style={"fontSize": "12px", "color": TEXT_SEC, "marginBottom": "4px"},
             ),
             html.P(
